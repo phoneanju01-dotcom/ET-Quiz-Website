@@ -1,0 +1,209 @@
+
+
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ET LAB Quiz</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #101044, #25258a, #7025a8);
+            color: white;
+        }
+
+        header {
+            padding: 25px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ffffff30;
+        }
+
+        header h2 {
+            color: #55e6ff;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 100px 20px 60px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: #55e6ff;
+        }
+
+        .hero p {
+            color: #ddddff;
+            font-size: 18px;
+            margin-bottom: 35px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .student {
+            background: #55e6ff;
+            color: #101044;
+        }
+
+        .teacher {
+            background: #ffffff;
+            color: #25258a;
+        }
+
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 30px 20px 70px;
+        }
+
+        .card {
+            background: #ffffff15;
+            border: 1px solid #ffffff30;
+            border-radius: 16px;
+            padding: 28px;
+            width: 240px;
+            text-align: center;
+        }
+
+        .card h3 {
+            color: #55e6ff;
+            margin-bottom: 12px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #ccccdd;
+            border-top: 1px solid #ffffff20;
+        }
+
+        .creator-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 22px;
+            background: #229ED9;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .creator-link:hover {
+            background: #168ac0;
+            transform: translateY(-3px);
+        }
+
+        .creator-text {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #bbbbdd;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 20px;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .hero {
+                padding: 70px 15px 40px;
+            }
+
+            .hero h1 {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>ET LAB Quiz</h2>
+        <p>A/L Engineering Technology</p>
+    </header>
+
+    <section class="hero">
+        <h1>Welcome to <span>ET LAB Quiz</span></h1>
+        <p>ඔබේ දැනුම පරීක්ෂා කරන්න. ජයග්‍රහණය කරා යන්න!</p>
+
+        <div class="buttons">
+            <button class="student" onclick="window.location.href='student-login.html'">
+                Student Login
+            </button>
+
+            <button class="teacher" onclick="window.location.href='teacher.html'">
+                Teacher Login
+            </button>
+        </div>
+    </section>
+
+    <section class="cards">
+        <div class="card">
+            <h3>📝 Online Quizzes</h3>
+            <p>MCQ ප්‍රශ්නවලට පිළිතුරු ලබාදෙන්න.</p>
+        </div>
+
+        <div class="card">
+            <h3>⚡ Instant Results</h3>
+            <p>ඔබේ ලකුණු ක්ෂණිකව දැනගන්න.</p>
+        </div>
+
+        <div class="card">
+            <h3>🏆 Progress</h3>
+            <p>ඔබේ අධ්‍යාපනික ප්‍රගතිය නිරීක්ෂණය කරන්න.</p>
+        </div>
+    </section>
+
+    <footer>
+        © 2026 ET LAB Quiz | A/L Engineering Technology
+
+        <br>
+
+        <a class="creator-link"
+           href="https://t.me/Vexon_404"
+           target="_blank"
+           rel="noopener noreferrer">
+            ✈ Contact the Website Creator
+        </a>
+
+        <p class="creator-text">
+            Website designed and developed by the creator.
+        </p>
+    </footer>
+
+</body>
+</html>

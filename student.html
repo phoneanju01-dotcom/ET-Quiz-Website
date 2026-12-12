@@ -1,0 +1,940 @@
+
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ET LAB Quiz - Student</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #eef2ff, #f5f3ff, #e0f2fe);
+    min-height: 100vh;
+    color: #1e293b;
+}
+
+header {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: white;
+    padding: 25px 20px;
+    text-align: center;
+}
+
+header h1 { margin: 0; font-size: 30px; }
+header p { margin: 8px 0 0; opacity: 0.9; }
+
+.container {
+    width: 92%;
+    max-width: 950px;
+    margin: 30px auto;
+}
+
+.top-card, .quiz-card, .panel {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+    margin-bottom: 20px;
+}
+
+.student-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.student-info h2 { margin: 0 0 5px; color: #4f46e5; }
+.small-text { color: #64748b; font-size: 14px; }
+.section-title { color: #3730a3; margin-bottom: 18px; }
+
+.quiz-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+}
+
+.quiz-card {
+    margin: 0;
+    border: 1px solid #e2e8f0;
+    transition: 0.2s;
+}
+
+.quiz-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(79,70,229,0.12);
+}
+
+.quiz-card h3 { margin-top: 0; color: #4338ca; }
+
+.quiz-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin: 8px 0 12px;
+    background: #e0e7ff;
+    color: #4338ca;
+}
+
+.completed { background: #dcfce7; color: #15803d; }
+.unavailable { background: #fee2e2; color: #b91c1c; }
+
+button {
+    border: none;
+    border-radius: 9px;
+    padding: 11px 18px;
+    font-size: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+    margin: 3px;
+}
+
+button:hover { opacity: 0.9; transform: translateY(-1px); }
+button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+.primary-btn { background: #4f46e5; color: white; }
+.secondary-btn { background: #e2e8f0; color: #334155; }
+.logout-btn { background: #fee2e2; color: #b91c1c; }
+
+.question-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.question-card h3 {
+    font-size: 17px;
+    line-height: 1.6;
+    margin-top: 0;
+}
+
+.question-image {
+    display: block;
+    max-width: 100%;
+    max-height: 350px;
+    object-fit: contain;
+    margin: 12px auto;
+    border-radius: 10px;
+}
+
+.option {
+    display: block;
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 12px;
+    margin: 9px 0;
+    cursor: pointer;
+    line-height: 1.5;
+}
+
+.option:hover { border-color: #6366f1; background: #eef2ff; }
+.option input { margin-right: 9px; accent-color: #4f46e5; }
+
+.result-box { text-align: center; padding: 30px 15px; }
+.result-box h2 { color: #4338ca; }
+
+.score {
+    font-size: 42px;
+    font-weight: bold;
+    color: #16a34a;
+    margin: 15px 0;
+}
+
+.review-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+.review-card h3 {
+    margin-top: 0;
+    line-height: 1.6;
+}
+
+.review-answer {
+    padding: 11px;
+    border-radius: 8px;
+    margin: 8px 0;
+    line-height: 1.5;
+}
+
+.correct-answer {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.wrong-answer {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+.neutral-answer {
+    background: #e0e7ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+}
+
+.review-status {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.hidden { display: none !important; }
+
+.empty-message {
+    text-align: center;
+    padding: 35px 15px;
+    color: #64748b;
+    background: white;
+    border-radius: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media(max-width: 600px) {
+    header h1 { font-size: 24px; }
+    .container { width: 94%; margin-top: 18px; }
+    .top-card, .panel { padding: 16px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ET LAB QUIZ</h1>
+    <p>Engineering Technology Student Portal</p>
+</header>
+
+<div class="container">
+
+    <div class="top-card student-info">
+        <div>
+            <h2 id="studentName">Student</h2>
+            <div class="small-text">
+                Student ID: <span id="studentID"></span>
+            </div>
+        </div>
+
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <section id="dashboard">
+        <h2 class="section-title">📚 Available Quizzes</h2>
+        <div id="quizList" class="quiz-list"></div>
+    </section>
+
+    <section id="quizArea" class="panel hidden">
+        <h2 id="quizTitle" class="section-title"></h2>
+
+        <p class="small-text">
+            සෑම ප්‍රශ්නයකටම පිළිතුරු ලබාදීම අනිවාර්යයි.
+        </p>
+
+        <form id="quizForm" novalidate>
+            <div id="questionsContainer"></div>
+
+            <button type="submit" class="primary-btn">
+                Submit Answers
+            </button>
+
+            <button type="button" class="secondary-btn"
+                    onclick="backToDashboard()">
+                Back to Quizzes
+            </button>
+        </form>
+    </section>
+
+    <section id="resultArea" class="panel hidden">
+        <div class="result-box">
+            <h2>🎉 Quiz Completed!</h2>
+            <h3 id="resultQuizTitle"></h3>
+            <div class="score" id="resultPercentage">0%</div>
+            <h3 id="resultMarks"></h3>
+            <p id="resultMessage"></p>
+
+            <button class="primary-btn" onclick="showCurrentReview()">
+                View My Answers
+            </button>
+
+            <button class="secondary-btn" onclick="backToDashboard()">
+                Back to Quiz List
+            </button>
+        </div>
+    </section>
+
+    <section id="reviewArea" class="panel hidden">
+        <h2 class="section-title">📝 Answer Review</h2>
+        <p class="small-text" id="reviewDescription"></p>
+
+        <div id="reviewContainer"></div>
+
+        <button class="primary-btn" onclick="backToDashboard()">
+            Back to Quiz List
+        </button>
+    </section>
+
+</div>
+
+<footer>ET LAB Quiz System</footer>
+
+<script>
+
+// ===============================
+// STUDENT LOGIN CHECK
+// ===============================
+
+let student = null;
+
+try {
+    student = JSON.parse(localStorage.getItem("currentStudent"));
+} catch (error) {
+    student = null;
+}
+
+if (!student || !student.id || !student.name) {
+    window.location.href = "student-login.html";
+} else {
+    document.getElementById("studentName").textContent = student.name;
+    document.getElementById("studentID").textContent = student.id;
+}
+
+
+// ===============================
+// LOCAL STORAGE FUNCTIONS
+// ===============================
+
+function getQuizzes() {
+    try {
+        const data = JSON.parse(localStorage.getItem("etQuizzes") || "[]");
+
+        if (!Array.isArray(data)) return [];
+
+        return data.filter(quiz =>
+            quiz &&
+            quiz.id !== undefined &&
+            Array.isArray(quiz.questions)
+        );
+    } catch (error) {
+        return [];
+    }
+}
+
+function getResults() {
+    try {
+        const data = JSON.parse(localStorage.getItem("etResults") || "[]");
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+
+// ===============================
+// ATTEMPT CHECK
+// ===============================
+
+function hasAttempted(quizID) {
+    return getResults().some(result =>
+        result &&
+        String(result.studentID).toLowerCase() ===
+        String(student.id).toLowerCase() &&
+        String(result.quizID) === String(quizID)
+    );
+}
+
+function getStudentResult(quizID) {
+    return getResults().find(result =>
+        result &&
+        String(result.studentID).toLowerCase() ===
+        String(student.id).toLowerCase() &&
+        String(result.quizID) === String(quizID)
+    );
+}
+
+
+// ===============================
+// DASHBOARD
+// ===============================
+
+function loadDashboard() {
+
+    const quizzes = getQuizzes();
+    const quizList = document.getElementById("quizList");
+
+    quizList.innerHTML = "";
+
+    if (quizzes.length === 0) {
+        quizList.innerHTML = `
+            <div class="empty-message">
+                <h3>📭 No Quizzes Available</h3>
+                <p>Teacher තවම Quiz එකක් ලබාදී නැහැ.</p>
+            </div>
+        `;
+        return;
+    }
+
+    quizzes.forEach(quiz => {
+
+        const questionCount = Math.min(quiz.questions.length, 5);
+        const attempted = hasAttempted(quiz.id);
+        const result = attempted ? getStudentResult(quiz.id) : null;
+
+        const card = document.createElement("div");
+        card.className = "quiz-card";
+
+        const title = document.createElement("h3");
+        title.textContent = quiz.title || "Untitled Quiz";
+
+        const count = document.createElement("p");
+        count.textContent = "Questions: " + questionCount + " / 5";
+
+        const status = document.createElement("div");
+        const actions = document.createElement("div");
+
+        if (attempted) {
+
+            status.className = "quiz-status completed";
+            status.textContent = "✓ Completed";
+
+            const marks = document.createElement("p");
+            marks.textContent =
+                "Marks: " + result.correct + " / " + result.total;
+
+            const percentage = document.createElement("p");
+            percentage.textContent =
+                "Result: " + result.percentage + "%";
+
+            const reviewButton = document.createElement("button");
+            reviewButton.className = "primary-btn";
+            reviewButton.textContent = "View My Answers";
+
+            reviewButton.addEventListener("click", function() {
+                renderReview(result);
+            });
+
+            actions.append(marks, percentage, reviewButton);
+
+        } else if (questionCount === 0) {
+
+            status.className = "quiz-status unavailable";
+            status.textContent = "Not Available";
+
+            const message = document.createElement("p");
+            message.textContent = "Teacher තවම ප්‍රශ්න එකතු කර නැහැ.";
+
+            actions.appendChild(message);
+
+        } else {
+
+            status.className = "quiz-status";
+            status.textContent = "Available";
+
+            const startButton = document.createElement("button");
+
+            startButton.className = "primary-btn";
+            startButton.textContent = "Start Quiz";
+
+            startButton.addEventListener("click", function() {
+                startQuizByID(quiz.id);
+            });
+
+            actions.appendChild(startButton);
+        }
+
+        card.append(title, count, status, actions);
+        quizList.appendChild(card);
+
+    });
+}
+
+
+// ===============================
+// CURRENT QUIZ
+// ===============================
+
+let currentQuiz = null;
+let currentQuestions = [];
+let submitted = false;
+let latestResult = null;
+
+
+// ===============================
+// START QUIZ
+// ===============================
+
+function startQuizByID(quizID) {
+
+    const quizzes = getQuizzes();
+
+    const quiz = quizzes.find(item =>
+        String(item.id) === String(quizID)
+    );
+
+    if (!quiz) {
+        alert("Quiz එක සොයාගැනීමට නොහැකියි.");
+        loadDashboard();
+        return;
+    }
+
+    if (hasAttempted(quizID)) {
+        alert("ඔබ මෙම Quiz එක දැනටමත් කර අවසන්.");
+        loadDashboard();
+        return;
+    }
+
+    if (!quiz.questions || quiz.questions.length === 0) {
+        alert("මෙම Quiz එකේ ප්‍රශ්න නැහැ.");
+        return;
+    }
+
+    currentQuiz = quiz;
+    currentQuestions = quiz.questions.slice(0, 5);
+    submitted = false;
+
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("resultArea").classList.add("hidden");
+    document.getElementById("reviewArea").classList.add("hidden");
+    document.getElementById("quizArea").classList.remove("hidden");
+
+    document.getElementById("quizTitle").textContent =
+        quiz.title || "Quiz";
+
+    displayQuestions();
+}
+
+
+// ===============================
+// DISPLAY QUESTIONS
+// ===============================
+
+function displayQuestions() {
+
+    const container = document.getElementById("questionsContainer");
+    container.innerHTML = "";
+
+    currentQuestions.forEach((question, index) => {
+
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = "questionCard" + index;
+
+        const heading = document.createElement("h3");
+
+        heading.textContent =
+            (index + 1) + ". " + (question.question || "Question");
+
+        card.appendChild(heading);
+
+        if (question.image) {
+
+            const image = document.createElement("img");
+
+            image.src = question.image;
+            image.alt = "Question image";
+            image.className = "question-image";
+
+            image.onerror = function() {
+                this.style.display = "none";
+            };
+
+            card.appendChild(image);
+        }
+
+        const options = Array.isArray(question.options)
+            ? question.options
+            : [];
+
+        options.slice(0, 5).forEach((option, optionIndex) => {
+
+            const label = document.createElement("label");
+            label.className = "option";
+
+            const radio = document.createElement("input");
+
+            radio.type = "radio";
+            radio.name = "question" + index;
+            radio.value = String(optionIndex);
+
+            const optionText = document.createElement("span");
+
+            optionText.textContent =
+                String.fromCharCode(65 + optionIndex) + ". " + option;
+
+            label.append(radio, optionText);
+            card.appendChild(label);
+
+        });
+
+        if (options.length === 0) {
+            const warning = document.createElement("p");
+            warning.textContent =
+                "මෙම ප්‍රශ්නයට පිළිතුරු විකල්ප සොයාගත නොහැකියි.";
+            card.appendChild(warning);
+        }
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+// ===============================
+// SUBMIT QUIZ
+// ALL QUESTIONS REQUIRED
+// ===============================
+
+document.getElementById("quizForm").addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    if (!currentQuiz || submitted) return;
+
+    if (hasAttempted(currentQuiz.id)) {
+        alert("ඔබ මෙම Quiz එක දැනටමත් කර අවසන්.");
+        backToDashboard();
+        return;
+    }
+
+    // පළමුව සියලු ප්‍රශ්නවලට පිළිතුරු දී තිබේද බලනවා
+
+    let unansweredQuestion = -1;
+
+    for (let index = 0; index < currentQuestions.length; index++) {
+
+        const selected = document.querySelector(
+            'input[name="question' + index + '"]:checked'
+        );
+
+        if (!selected) {
+            unansweredQuestion = index;
+            break;
+        }
+    }
+
+    // එක ප්‍රශ්නයක් හෝ හිස් නම් Submit වීමට ඉඩ දෙන්නේ නැහැ
+
+    if (unansweredQuestion !== -1) {
+
+        alert(
+            "කරුණාකර සියලුම ප්‍රශ්නවලට පිළිතුරු ලබාදෙන්න.\n\n" +
+            "ඔබ තවමත් " + (unansweredQuestion + 1) +
+            " වන ප්‍රශ්නයට පිළිතුරු ලබාදී නැහැ."
+        );
+
+        const missingCard = document.getElementById(
+            "questionCard" + unansweredQuestion
+        );
+
+        if (missingCard) {
+            missingCard.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        }
+
+        return;
+    }
+
+
+    // සියලු පිළිතුරු ලබාදී ඇත්නම් Marks ගණනය කරනවා
+
+    let correct = 0;
+    const answerDetails = [];
+
+    currentQuestions.forEach((question, index) => {
+
+        const selected = document.querySelector(
+            'input[name="question' + index + '"]:checked'
+        );
+
+        const selectedIndex = Number(selected.value);
+        const correctIndex = Number(question.correct);
+
+        const options = Array.isArray(question.options)
+            ? question.options.slice(0, 5)
+            : [];
+
+        const isCorrect =
+            Number.isInteger(correctIndex) &&
+            selectedIndex === correctIndex;
+
+        if (isCorrect) {
+            correct++;
+        }
+
+        // පසුව නැවත බලන්න සියලු පිළිතුරු Save කරනවා
+
+        answerDetails.push({
+            question: question.question || "Question",
+            image: question.image || "",
+            options: options,
+            selectedIndex: selectedIndex,
+            correctIndex: correctIndex,
+            isCorrect: isCorrect
+        });
+
+    });
+
+
+    const total = currentQuestions.length;
+
+    const percentage = total > 0
+        ? Math.round((correct / total) * 100)
+        : 0;
+
+    const result = {
+        quizID: currentQuiz.id,
+        quizTitle: currentQuiz.title || "Quiz",
+        studentName: student.name,
+        studentID: student.id,
+        correct: correct,
+        total: total,
+        percentage: percentage,
+        date: new Date().toLocaleString(),
+        answers: answerDetails
+    };
+
+    const results = getResults();
+    results.push(result);
+
+    try {
+        localStorage.setItem("etResults", JSON.stringify(results));
+    } catch (error) {
+        alert("Result Save කිරීමට නොහැකි වුණා. Browser Storage පරීක්ෂා කරන්න.");
+        return;
+    }
+
+    submitted = true;
+    latestResult = result;
+
+    showResult(result);
+
+});
+
+
+// ===============================
+// SHOW RESULT
+// ===============================
+
+function showResult(result) {
+
+    document.getElementById("quizArea").classList.add("hidden");
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("reviewArea").classList.add("hidden");
+    document.getElementById("resultArea").classList.remove("hidden");
+
+    document.getElementById("resultQuizTitle").textContent =
+        result.quizTitle;
+
+    document.getElementById("resultPercentage").textContent =
+        result.percentage + "%";
+
+    document.getElementById("resultMarks").textContent =
+        result.correct + " / " + result.total + " Marks";
+
+    let message = "";
+
+    if (result.percentage >= 80) {
+        message = "Excellent! ඉතාමත් හොඳයි! 🏆";
+    } else if (result.percentage >= 50) {
+        message = "Good Job! තව ටිකක් උත්සාහ කරන්න! 👍";
+    } else {
+        message = "දිගටම උත්සාහ කරන්න. ඔබට පුළුවන්! 💪";
+    }
+
+    document.getElementById("resultMessage").textContent = message;
+
+}
+
+
+// ===============================
+// SHOW ANSWER REVIEW
+// ===============================
+
+function showCurrentReview() {
+    if (latestResult) {
+        renderReview(latestResult);
+    }
+}
+
+function renderReview(result) {
+
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("quizArea").classList.add("hidden");
+    document.getElementById("resultArea").classList.add("hidden");
+    document.getElementById("reviewArea").classList.remove("hidden");
+
+    document.getElementById("reviewDescription").textContent =
+        result.quizTitle + " | Marks: " +
+        result.correct + " / " + result.total +
+        " | Result: " + result.percentage + "%";
+
+    const container = document.getElementById("reviewContainer");
+    container.innerHTML = "";
+
+    // පරණ Results වල answers නොමැති විය හැකියි
+
+    if (!Array.isArray(result.answers)) {
+
+        container.innerHTML = `
+            <div class="empty-message">
+                <h3>පිළිතුරු විස්තර ලබාගත නොහැකියි.</h3>
+                <p>මෙම Quiz එකේ පැරණි Result එකක පිළිතුරු Save වී නැහැ.</p>
+            </div>
+        `;
+
+        return;
+    }
+
+    result.answers.forEach((answer, index) => {
+
+        const card = document.createElement("div");
+        card.className = "review-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent =
+            (index + 1) + ". " + answer.question;
+
+        card.appendChild(heading);
+
+        if (answer.image) {
+            const image = document.createElement("img");
+            image.src = answer.image;
+            image.alt = "Question image";
+            image.className = "question-image";
+
+            image.onerror = function() {
+                this.style.display = "none";
+            };
+
+            card.appendChild(image);
+        }
+
+        const status = document.createElement("div");
+        status.className = "review-status";
+
+        if (answer.isCorrect) {
+            status.textContent = "✓ නිවැරදියි";
+            status.style.color = "#15803d";
+        } else {
+            status.textContent = "✗ වැරදියි";
+            status.style.color = "#b91c1c";
+        }
+
+        card.appendChild(status);
+
+        const selectedText = document.createElement("div");
+        selectedText.className = "review-answer " +
+            (answer.isCorrect ? "correct-answer" : "wrong-answer");
+
+        const selectedOption = answer.options[answer.selectedIndex];
+
+        selectedText.textContent =
+            "ඔබ තෝරාගත් පිළිතුර: " +
+            String.fromCharCode(65 + answer.selectedIndex) +
+            ". " + (selectedOption !== undefined ? selectedOption : "නොමැත");
+
+        card.appendChild(selectedText);
+
+        // වැරදි නම් පමණක් නිවැරදි පිළිතුර පෙන්වනවා
+
+        if (!answer.isCorrect) {
+
+            const correctText = document.createElement("div");
+            correctText.className = "review-answer correct-answer";
+
+            const correctOption = answer.options[answer.correctIndex];
+
+            correctText.textContent =
+                "නිවැරදි පිළිතුර: " +
+                String.fromCharCode(65 + answer.correctIndex) +
+                ". " + (correctOption !== undefined ? correctOption : "ලබාගත නොහැකියි");
+
+            card.appendChild(correctText);
+        }
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+// ===============================
+// BACK TO DASHBOARD
+// ===============================
+
+function backToDashboard() {
+
+    currentQuiz = null;
+    currentQuestions = [];
+    submitted = false;
+    latestResult = null;
+
+    document.getElementById("quizArea").classList.add("hidden");
+    document.getElementById("resultArea").classList.add("hidden");
+    document.getElementById("reviewArea").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    document.getElementById("quizForm").reset();
+
+    loadDashboard();
+
+}
+
+
+// ===============================
+// LOGOUT
+// ===============================
+
+function logout() {
+
+    if (confirm("Logout වෙන්න අවශ්‍යද?")) {
+        localStorage.removeItem("currentStudent");
+        window.location.href = "student-login.html";
+    }
+
+}
+
+
+// ===============================
+// INITIAL LOAD
+// ===============================
+
+if (student && student.id && student.name) {
+    loadDashboard();
+}
+
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+

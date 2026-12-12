@@ -1,0 +1,1177 @@
+
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ET LAB Quiz - Teacher Dashboard</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;padding:20px;color:white;background:linear-gradient(135deg,#101044,#25258a,#7025a8);min-height:100vh}
+.container{max-width:1000px;margin:auto}
+header{text-align:center;margin-bottom:30px}
+header h1{color:#55e6ff}
+.panel{background:#ffffff15;border:1px solid #ffffff35;border-radius:15px;padding:22px;margin-bottom:22px}
+input[type=text],select{width:100%;padding:13px;margin:8px 0 15px;border:0;border-radius:8px;font-size:15px}
+.option{display:flex;align-items:center;gap:10px;margin:8px 0}
+.option input[type=radio]{width:19px;height:19px}
+button{border:0;border-radius:8px;padding:12px 16px;cursor:pointer;font-weight:bold;margin:5px}
+.save,.refresh,.view-profile{background:#55e6ff;color:#101044}
+.delete,.clear-results,.delete-all-quizzes{background:#ff5555;color:white}
+.edit{background:#ffc857;color:#222}
+.back{color:white;text-decoration:none}
+#dashboard{display:none}
+.login-screen{position:fixed;inset:0;z-index:9999;display:flex;justify-content:center;align-items:center;padding:20px;background:linear-gradient(135deg,#101044,#25258a,#7025a8)}
+.login-card{width:100%;max-width:400px;padding:35px;text-align:center;background:#ffffff18;border:1px solid #ffffff45;border-radius:22px}
+.login-card h1{color:#55e6ff}
+.login-card input{width:100%;padding:14px;margin:15px 0;border:0;border-radius:9px;font-size:16px}
+.login-card button{width:100%;padding:14px;background:#55e6ff;color:#101044}
+.image-upload{margin:18px 0;padding:18px;border:2px dashed #55e6ff;border-radius:12px;background:#ffffff10}
+.image-upload input{display:block;width:100%;margin-top:12px;color:white}
+#imagePreview{display:none;max-width:100%;max-height:250px;margin-top:15px;border-radius:10px}
+.remove-image{background:#ff7777;color:white;display:none}
+.question-image{display:block;max-width:100%;max-height:220px;margin:12px 0;border-radius:10px}
+.question,.quiz-card{background:#ffffff18;border-radius:10px;padding:18px;margin-top:15px}
+.question p{color:#ddddff}
+small{color:#b9eaff}
+.results-table-wrapper{width:100%;overflow-x:auto}
+.results-table{width:100%;min-width:700px;border-collapse:collapse;margin-top:15px;background:#ffffff10}
+.results-table th{background:#55e6ff;color:#101044;padding:13px;text-align:left}
+.results-table td{padding:12px;border-bottom:1px solid #ffffff30}
+.result-count{color:#55e6ff;font-weight:bold}
+.no-results{text-align:center;padding:25px;color:#ddddff}
+#studentProfile{display:none;margin-top:25px}
+.profile-card{background:#ffffff18;padding:20px;border-radius:12px;margin-top:15px}
+.profile-card h3{color:#55e6ff}
+.profile-stat{display:inline-block;background:#ffffff15;padding:15px;margin:6px;border-radius:10px;min-width:120px;text-align:center}
+.profile-stat h2{color:#55e6ff;margin:5px}
+.profile-back{background:#ffc857;color:#222}
+.quiz-card h3{color:#55e6ff}
+.quiz-info{color:#d9dcff}
+
+/* STUDENT QUIZ PROGRESS */
+
+.progress-summary{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+    gap:12px;
+    margin:18px 0;
+}
+.progress-stat{
+    background:#ffffff18;
+    padding:18px;
+    border-radius:12px;
+    text-align:center;
+}
+.progress-stat h2{
+    color:#55e6ff;
+    font-size:30px;
+    margin:5px 0;
+}
+.progress-stat p{
+    margin:5px 0;
+    color:#e0e7ff;
+}
+.progress-completed{
+    color:#86efac;
+    font-weight:bold;
+}
+.progress-pending{
+    color:#fcd34d;
+    font-weight:bold;
+}
+.progress-bar{
+    width:100%;
+    height:13px;
+    background:#ffffff25;
+    border-radius:20px;
+    overflow:hidden;
+    margin:15px 0;
+}
+.progress-fill{
+    height:100%;
+    background:linear-gradient(90deg,#55e6ff,#86efac);
+    width:0%;
+    transition:width .3s;
+}
+.progress-quiz{
+    background:#ffffff18;
+    border:1px solid #ffffff25;
+    border-radius:10px;
+    padding:16px;
+    margin:12px 0;
+}
+.progress-quiz h3{
+    color:#55e6ff;
+    margin:0 0 10px;
+}
+.progress-quiz p{margin:7px 0}
+.progress-quiz.completed-quiz{border-left:5px solid #86efac}
+.progress-quiz.pending-quiz{border-left:5px solid #fcd34d}
+.progress-filter{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+.progress-filter input{flex:1;min-width:200px}
+.progress-filter select{flex:1;min-width:200px}
+
+@media(max-width:600px){
+    body{padding:10px}
+    .panel{padding:14px}
+    .profile-stat{min-width:100px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-screen" id="loginScreen">
+    <div class="login-card">
+        <h1>ET LAB Quiz</h1>
+        <h2>Teacher Login</h2>
+        <p>Welcome Back, Teacher!</p>
+        <form onsubmit="checkTeacherLogin(event)">
+            <input type="password" id="teacherPass" placeholder="Enter your password" required>
+            <button type="submit">LOGIN</button>
+        </form>
+        <p>Authorized Teachers Only</p>
+    </div>
+</div>
+
+<div class="container" id="dashboard">
+
+<header>
+    <h1>ET LAB Quiz</h1>
+    <p>Teacher Dashboard</p>
+    <a class="back" href="index.html">← Home Page</a>
+</header>
+
+<!-- QUIZ MANAGEMENT -->
+
+<div class="panel">
+    <h2>📚 Quiz Management</h2>
+    <p>අලුත් Quiz එකක් සාදන්න. එක් Quiz එකකට උපරිම ප්‍රශ්න 5ක් ඇතුළත් කළ හැකියි.</p>
+
+    <label>අලුත් Quiz එකේ නම</label>
+    <input type="text" id="newQuizTitle" placeholder="උදා: Quiz 01 - පළමු පාඩම">
+
+    <button type="button" class="save" onclick="createQuiz()">+ Create New Quiz</button>
+    <button type="button" class="delete-all-quizzes" onclick="deleteAllQuizzes()">🗑️ Delete All Quizzes</button>
+
+    <hr style="border-color:#ffffff30;margin:22px 0">
+
+    <h3>ඔබගේ Quiz තෝරන්න</h3>
+    <select id="quizSelector" onchange="selectQuiz()">
+        <option value="">Quiz එකක් තෝරන්න</option>
+    </select>
+
+    <div id="quizDetails"></div>
+    <div id="quizList"></div>
+</div>
+
+<!-- ADD QUESTION -->
+
+<div class="panel" id="questionPanel">
+    <h2>📝 Add New Question</h2>
+    <p id="selectedQuizMessage">මුලින්ම Quiz එකක් සාදා හෝ තෝරාගන්න.</p>
+
+    <label>ප්‍රශ්නය ඇතුළත් කරන්න</label>
+    <input type="text" id="question" placeholder="ප්‍රශ්නය මෙතැන ලියන්න">
+
+    <h3>📷 ප්‍රශ්නයට Photo එකක් (අවශ්‍ය නම්)</h3>
+    <div class="image-upload">
+        <p>Photo එකක් අවශ්‍ය නම් පමණක් තෝරන්න.</p>
+        <input type="file" id="questionImage" accept="image/*" onchange="previewImage(event)">
+        <img id="imagePreview" alt="Image Preview">
+        <button type="button" class="remove-image" id="removeImageBtn" onclick="removeImage()">Remove Image</button>
+    </div>
+
+    <h3>පිළිතුරු තේරීම් 5</h3>
+    <div id="options"></div>
+
+    <p><small>නිවැරදි පිළිතුර අසල ඇති රවුම තෝරන්න.</small></p>
+
+    <button type="button" class="save" onclick="saveQuestion()">Save Question</button>
+    <button type="button" onclick="clearForm()">Clear</button>
+</div>
+
+<!-- SAVED QUESTIONS -->
+
+<div class="panel">
+    <h2>📖 Selected Quiz Questions</h2>
+    <div id="questionList">
+        <p>Quiz එකක් තෝරාගන්න.</p>
+    </div>
+</div>
+
+<!-- NEW: STUDENT QUIZ PROGRESS -->
+
+<div class="panel" id="progressPanel">
+    <h2>🎓 Student Quiz Progress</h2>
+    <p>එක් එක් ශිෂ්‍යයා කරලා අවසන් කළ සහ තවම නොකළ Quiz මෙතැනින් බලන්න.</p>
+
+    <div class="progress-filter">
+        <input
+            type="text"
+            id="progressSearch"
+            placeholder="🔍 Student Name හෝ Student ID සොයන්න..."
+            oninput="updateProgressStudentList()"
+        >
+
+        <select id="progressStudentSelector" onchange="showStudentProgress()">
+            <option value="">Student කෙනෙක් තෝරන්න</option>
+        </select>
+    </div>
+
+    <div id="studentProgressDetails">
+        <p class="no-results">මුලින්ම Student කෙනෙක් සොයා තෝරන්න.</p>
+    </div>
+
+    <button type="button" class="refresh" onclick="refreshStudentProgress()">
+        🔄 Refresh Student Progress
+    </button>
+</div>
+
+<!-- STUDENT RESULTS -->
+
+<div class="panel" id="resultsPanel">
+    <h2>📊 Student Results</h2>
+    <p>Quiz එකට සහභාගී වූ සිසුන්ගේ ප්‍රතිඵල මෙහි පෙන්වයි.</p>
+
+    <p>මුළු ප්‍රතිඵල ගණන: <span class="result-count" id="resultCount">0</span></p>
+
+    <button type="button" class="refresh" onclick="showResults()">🔄 Refresh Results</button>
+    <button type="button" class="clear-results" onclick="clearResults()">🗑️ Delete All Results</button>
+
+    <input type="text" id="resultSearch" placeholder="🔍 Student Name හෝ Student ID ඇතුළත් කරන්න..." oninput="showResults()">
+    <button type="button" class="refresh" onclick="clearResultSearch()">Clear Search</button>
+
+    <div id="resultsList"></div>
+
+    <div id="studentProfile" class="panel">
+        <h2>🎓 Student Profile</h2>
+        <div id="profileDetails"></div>
+        <button type="button" class="profile-back" onclick="closeStudentProfile()">← Back to Results</button>
+    </div>
+</div>
+
+</div>
+
+<script>
+const letters = ["A","B","C","D","E"];
+
+let quizzes = [];
+let selectedQuizID = "";
+let editingIndex = -1;
+let selectedImage = "";
+
+/* LOAD QUIZZES */
+
+function loadQuizzes() {
+    try {
+        quizzes = JSON.parse(localStorage.getItem("etQuizzes") || "[]");
+        if (!Array.isArray(quizzes)) quizzes = [];
+    } catch(error) {
+        quizzes = [];
+    }
+
+    let oldQuestions = [];
+
+    try {
+        oldQuestions = JSON.parse(localStorage.getItem("etQuestions") || "[]");
+    } catch(error) {
+        oldQuestions = [];
+    }
+
+    if (quizzes.length === 0 && Array.isArray(oldQuestions) && oldQuestions.length > 0) {
+        const migratedQuestions = oldQuestions.map(q => ({
+            question: q.question,
+            options: q.options,
+            correct: q.correct,
+            image: q.image || ""
+        }));
+
+        quizzes.push({
+            id: "quiz_" + Date.now(),
+            title: "Quiz 01 - පැරණි ප්‍රශ්න",
+            questions: migratedQuestions
+        });
+
+        saveQuizzes();
+    }
+
+    if (quizzes.length > 0) selectedQuizID = quizzes[0].id;
+
+    updateQuizSelector();
+}
+
+/* SAVE QUIZZES */
+
+function saveQuizzes() {
+    localStorage.setItem("etQuizzes", JSON.stringify(quizzes));
+}
+
+/* CREATE QUIZ */
+
+function createQuiz() {
+    const title = document.getElementById("newQuizTitle").value.trim();
+
+    if (!title) {
+        alert("Quiz එකට නමක් ඇතුළත් කරන්න.");
+        return;
+    }
+
+    const quiz = {
+        id: "quiz_" + Date.now() + "_" + Math.random().toString(36).slice(2,7),
+        title: title,
+        questions: []
+    };
+
+    quizzes.push(quiz);
+    selectedQuizID = quiz.id;
+
+    try {
+        saveQuizzes();
+    } catch(error) {
+        quizzes.pop();
+        selectedQuizID = quizzes.length ? quizzes[0].id : "";
+        alert("Quiz එක Save කිරීමට නොහැකි වුණා.");
+        return;
+    }
+
+    document.getElementById("newQuizTitle").value = "";
+
+    updateQuizSelector();
+    clearForm();
+    showQuestions();
+    refreshStudentProgress();
+
+    alert("අලුත් Quiz එක සාර්ථකව සාදන ලදී!");
+}
+
+/* SELECT QUIZ */
+
+function selectQuiz() {
+    selectedQuizID = document.getElementById("quizSelector").value;
+
+    clearForm();
+    showQuestions();
+    updateQuizSelector();
+}
+
+/* UPDATE SELECTOR */
+
+function updateQuizSelector() {
+    const selector = document.getElementById("quizSelector");
+
+    selector.innerHTML = '<option value="">Quiz එකක් තෝරන්න</option>' +
+        quizzes.map(quiz => `
+            <option value="${escapeHTML(quiz.id)}" ${quiz.id === selectedQuizID ? "selected" : ""}>
+                ${escapeHTML(quiz.title)}
+            </option>
+        `).join("");
+
+    const quiz = getSelectedQuiz();
+
+    document.getElementById("quizDetails").innerHTML = quiz ? `
+        <div class="quiz-card">
+            <h3>${escapeHTML(quiz.title)}</h3>
+            <p class="quiz-info">ප්‍රශ්න: ${quiz.questions.length} / 5</p>
+            <button type="button" class="edit" onclick="renameQuiz()">✏️ Rename Quiz</button>
+            <button type="button" class="delete" onclick="deleteQuiz()">Delete Quiz</button>
+        </div>
+    ` : "";
+
+    document.getElementById("selectedQuizMessage").textContent = quiz
+        ? "දැනට තෝරාගෙන ඇති Quiz එක: " + quiz.title
+        : "මුලින්ම Quiz එකක් සාදා හෝ තෝරාගන්න.";
+
+    document.getElementById("questionPanel").style.opacity = quiz ? "1" : "0.65";
+}
+
+function getSelectedQuiz() {
+    return quizzes.find(q => q.id === selectedQuizID) || null;
+}
+
+/* RENAME QUIZ */
+
+function renameQuiz() {
+    const quiz = getSelectedQuiz();
+    if (!quiz) return;
+
+    const newTitle = prompt("අලුත් Quiz නම ඇතුළත් කරන්න:", quiz.title);
+
+    if (newTitle === null) return;
+
+    if (!newTitle.trim()) {
+        alert("Quiz නම හිස්ව තැබිය නොහැක.");
+        return;
+    }
+
+    const oldTitle = quiz.title;
+    quiz.title = newTitle.trim();
+
+    try {
+        saveQuizzes();
+    } catch(error) {
+        quiz.title = oldTitle;
+        alert("Quiz නම Save කිරීමට නොහැකි වුණා.");
+        return;
+    }
+
+    updateQuizSelector();
+    showQuestions();
+    refreshStudentProgress();
+    showResults();
+}
+
+/* DELETE ONE QUIZ */
+
+function deleteQuiz() {
+    const quiz = getSelectedQuiz();
+    if (!quiz) return;
+
+    if (!confirm(`"${quiz.title}" සහ එහි සියලුම ප්‍රශ්න මකා දැමීමට අවශ්‍යද?`)) return;
+
+    const oldQuizzes = JSON.stringify(quizzes);
+    const oldSelectedID = selectedQuizID;
+
+    quizzes = quizzes.filter(q => q.id !== selectedQuizID);
+    selectedQuizID = quizzes.length ? quizzes[0].id : "";
+
+    try {
+        saveQuizzes();
+    } catch(error) {
+        quizzes = JSON.parse(oldQuizzes);
+        selectedQuizID = oldSelectedID;
+        alert("Quiz එක මකා දැමීමට නොහැකි වුණා.");
+        return;
+    }
+
+    clearForm();
+    updateQuizSelector();
+    showQuestions();
+    refreshStudentProgress();
+}
+
+/* DELETE ALL QUIZZES */
+
+function deleteAllQuizzes() {
+    if (quizzes.length === 0) {
+        alert("මකා දැමීමට Quiz නැත.");
+        return;
+    }
+
+    if (!confirm("සියලුම Quiz සහ ඒවායේ ප්‍රශ්න මකා දැමීමට අවශ්‍යද?\n\nමෙම ක්‍රියාව නැවත හැරවිය නොහැක.")) return;
+
+    const oldQuizzes = JSON.stringify(quizzes);
+    const oldSelectedID = selectedQuizID;
+
+    quizzes = [];
+    selectedQuizID = "";
+    editingIndex = -1;
+
+    try {
+        saveQuizzes();
+    } catch(error) {
+        quizzes = JSON.parse(oldQuizzes);
+        selectedQuizID = oldSelectedID;
+        alert("Quiz මකා දැමීමේදී ගැටලුවක් ඇති වුණා.");
+        return;
+    }
+
+    clearForm();
+    updateQuizSelector();
+    showQuestions();
+    refreshStudentProgress();
+
+    alert("සියලුම Quiz මකා දැමුවා!");
+}
+
+/* CREATE OPTIONS */
+
+function createOptions() {
+    document.getElementById("options").innerHTML = letters.map((letter,index) => `
+        <div class="option">
+            <input type="radio" name="correct" value="${index}" ${index===0?"checked":""}>
+            <strong>${letter}.</strong>
+            <input type="text" id="option${index}" placeholder="${letter} පිළිතුර">
+        </div>
+    `).join("");
+}
+
+/* IMAGE PREVIEW */
+
+function previewImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("කරුණාකර Image එකක් තෝරන්න.");
+        event.target.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+        const image = new Image();
+
+        image.onload = function() {
+            let width = image.width;
+            let height = image.height;
+            const maxWidth = 1000;
+
+            if (width > maxWidth) {
+                height *= maxWidth / width;
+                width = maxWidth;
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+
+            canvas.getContext("2d").drawImage(image,0,0,width,height);
+
+            selectedImage = canvas.toDataURL("image/jpeg",0.75);
+            showImagePreview(selectedImage);
+        };
+
+        image.onerror = function() {
+            alert("මෙම Image එක විවෘත කළ නොහැක.");
+            removeImage();
+        };
+
+        image.src = e.target.result;
+    };
+
+    reader.readAsDataURL(file);
+}
+
+function showImagePreview(data) {
+    const preview = document.getElementById("imagePreview");
+    preview.src = data;
+    preview.style.display = "block";
+    document.getElementById("removeImageBtn").style.display = "inline-block";
+}
+
+function removeImage() {
+    selectedImage = "";
+    document.getElementById("questionImage").value = "";
+    document.getElementById("imagePreview").src = "";
+    document.getElementById("imagePreview").style.display = "none";
+    document.getElementById("removeImageBtn").style.display = "none";
+}
+
+/* SAVE QUESTION */
+
+function saveQuestion() {
+    const quiz = getSelectedQuiz();
+
+    if (!quiz) {
+        alert("මුලින්ම Quiz එකක් සාදන්න හෝ තෝරන්න.");
+        return;
+    }
+
+    if (editingIndex === -1 && quiz.questions.length >= 5) {
+        alert("එක් Quiz එකකට ඇතුළත් කළ හැක්කේ උපරිම ප්‍රශ්න 5ක් පමණයි.");
+        return;
+    }
+
+    const question = document.getElementById("question").value.trim();
+
+    const options = letters.map((_,i) =>
+        document.getElementById("option" + i).value.trim()
+    );
+
+    const selected = document.querySelector('input[name="correct"]:checked');
+
+    if (!question || options.some(o => !o) || !selected) {
+        alert("ප්‍රශ්නය සහ පිළිතුරු පහම ඇතුළත් කර නිවැරදි පිළිතුර තෝරන්න.");
+        return;
+    }
+
+    const item = {
+        question,
+        options,
+        correct: Number(selected.value),
+        image: selectedImage
+    };
+
+    const oldQuestions = JSON.stringify(quizzes);
+
+    if (editingIndex === -1) {
+        quiz.questions.push(item);
+    } else {
+        quiz.questions[editingIndex] = item;
+    }
+
+    try {
+        saveQuizzes();
+    } catch(error) {
+        quizzes = JSON.parse(oldQuestions);
+        alert("Browser Storage ඉඩ ප්‍රමාණවත් නැහැ. කුඩා Photo එකක් භාවිතා කරන්න.");
+        return;
+    }
+
+    clearForm();
+    updateQuizSelector();
+    showQuestions();
+
+    alert("ප්‍රශ්නය Save කළා!");
+}
+
+/* CLEAR FORM */
+
+function clearForm() {
+    document.getElementById("question").value = "";
+
+    letters.forEach((_,i) => {
+        document.getElementById("option" + i).value = "";
+    });
+
+    const first = document.querySelector('input[name="correct"][value="0"]');
+    if (first) first.checked = true;
+
+    removeImage();
+    editingIndex = -1;
+
+    const button = document.querySelector('#questionPanel .save');
+    button.textContent = "Save Question";
+}
+
+/* SHOW QUESTIONS */
+
+function showQuestions() {
+    const list = document.getElementById("questionList");
+    const quiz = getSelectedQuiz();
+
+    if (!quiz) {
+        list.innerHTML = "<p>තවම Quiz එකක් සාදා නැත. ඉහළින් අලුත් Quiz එකක් සාදන්න.</p>";
+        return;
+    }
+
+    if (quiz.questions.length === 0) {
+        list.innerHTML = "<p>මෙම Quiz එකට තවම ප්‍රශ්න ඇතුළත් කර නැත.</p>";
+        return;
+    }
+
+    list.innerHTML = quiz.questions.map((item,index) => `
+        <div class="question">
+            <h3>${index+1}. ${escapeHTML(item.question)}</h3>
+
+            ${item.image && item.image.startsWith("data:image/")
+                ? `<img class="question-image" src="${item.image}" alt="Question Image">`
+                : ""}
+
+            ${item.options.map((option,i) => `
+                <p>${letters[i]}. ${escapeHTML(option)} ${i===item.correct?"✓":""}</p>
+            `).join("")}
+
+            <button type="button" class="edit" onclick="editQuestion(${index})">Edit</button>
+            <button type="button" class="delete" onclick="deleteQuestion(${index})">Delete</button>
+        </div>
+    `).join("");
+}
+
+/* EDIT QUESTION */
+
+function editQuestion(index) {
+    const quiz = getSelectedQuiz();
+    if (!quiz) return;
+
+    const item = quiz.questions[index];
+
+    document.getElementById("question").value = item.question;
+
+    item.options.forEach((option,i) => {
+        document.getElementById("option"+i).value = option;
+    });
+
+    document.querySelector(`input[name="correct"][value="${item.correct}"]`).checked = true;
+
+    selectedImage = item.image || "";
+
+    if (selectedImage && selectedImage.startsWith("data:image/")) {
+        showImagePreview(selectedImage);
+    } else {
+        removeImage();
+    }
+
+    editingIndex = index;
+    document.querySelector('#questionPanel .save').textContent = "Update Question";
+
+    document.getElementById("questionPanel").scrollIntoView({behavior:"smooth"});
+}
+
+/* DELETE QUESTION */
+
+function deleteQuestion(index) {
+    const quiz = getSelectedQuiz();
+    if (!quiz) return;
+
+    if (!confirm("මෙම ප්‍රශ්නය මකා දැමීමට අවශ්‍යද?")) return;
+
+    quiz.questions.splice(index,1);
+
+    saveQuizzes();
+    clearForm();
+    updateQuizSelector();
+    showQuestions();
+}
+
+/* READ STUDENTS */
+
+function getRegisteredStudents() {
+    try {
+        const students = JSON.parse(localStorage.getItem("etStudents") || "[]");
+        return Array.isArray(students) ? students : [];
+    } catch(error) {
+        return [];
+    }
+}
+
+/* READ RESULTS */
+
+function getAllResults() {
+    try {
+        const results = JSON.parse(localStorage.getItem("etResults") || "[]");
+        return Array.isArray(results) ? results : [];
+    } catch(error) {
+        return [];
+    }
+}
+
+/* BUILD STUDENT LIST */
+
+function getAllStudents() {
+
+    const registered = getRegisteredStudents();
+    const results = getAllResults();
+
+    const studentsMap = new Map();
+
+    // Add registered students, including students with no attempts.
+
+    registered.forEach(s => {
+        if (!s || !s.id) return;
+
+        const id = String(s.id).trim();
+        const key = id.toLowerCase();
+
+        studentsMap.set(key, {
+            id: id,
+            name: s.name || "Unknown Student"
+        });
+    });
+
+    // Also include students found in results, in case older accounts
+    // are missing from the registration list.
+
+    results.forEach(r => {
+        if (!r || !r.studentID) return;
+
+        const id = String(r.studentID).trim();
+        const key = id.toLowerCase();
+
+        if (!studentsMap.has(key)) {
+            studentsMap.set(key, {
+                id: id,
+                name: r.studentName || "Unknown Student"
+            });
+        }
+    });
+
+    return Array.from(studentsMap.values()).sort((a,b) =>
+        a.name.localeCompare(b.name)
+    );
+}
+
+/* UPDATE STUDENT SELECTOR */
+
+function updateProgressStudentList() {
+
+    const selector = document.getElementById("progressStudentSelector");
+    const search = document.getElementById("progressSearch").value.trim().toLowerCase();
+
+    const previousValue = selector.value;
+
+    const students = getAllStudents().filter(s =>
+        String(s.name).toLowerCase().includes(search) ||
+        String(s.id).toLowerCase().includes(search)
+    );
+
+    selector.innerHTML = '<option value="">Student කෙනෙක් තෝරන්න</option>' +
+        students.map(s => `
+            <option value="${encodeURIComponent(s.id)}">
+                ${escapeHTML(s.name)} (${escapeHTML(s.id)})
+            </option>
+        `).join("");
+
+    const stillExists = students.some(s =>
+        encodeURIComponent(s.id) === previousValue
+    );
+
+    if (stillExists) {
+        selector.value = previousValue;
+    }
+
+    if (selector.value) {
+        showStudentProgress();
+    } else {
+        document.getElementById("studentProgressDetails").innerHTML =
+            students.length
+                ? '<p class="no-results">Student කෙනෙක් තෝරන්න.</p>'
+                : '<p class="no-results">Student කෙනෙක් හමු වුණේ නැහැ.</p>';
+    }
+}
+
+/* SHOW SELECTED STUDENT PROGRESS */
+
+function showStudentProgress() {
+
+    const selector = document.getElementById("progressStudentSelector");
+    const details = document.getElementById("studentProgressDetails");
+
+    if (!selector.value) {
+        details.innerHTML = '<p class="no-results">Student කෙනෙක් තෝරන්න.</p>';
+        return;
+    }
+
+    const studentID = decodeURIComponent(selector.value).trim().toLowerCase();
+
+    const students = getAllStudents();
+
+    const student = students.find(s =>
+        String(s.id).trim().toLowerCase() === studentID
+    );
+
+    if (!student) {
+        details.innerHTML = '<p class="no-results">Student තොරතුරු හමු වුණේ නැහැ.</p>';
+        return;
+    }
+
+    const allResults = getAllResults();
+
+    const studentResults = allResults.filter(r =>
+        r &&
+        String(r.studentID || "").trim().toLowerCase() === studentID
+    );
+
+    const totalQuizzes = quizzes.length;
+
+    // Only quizzes that still exist in the current quiz list are counted.
+
+    const completedQuizIDs = new Set(
+        studentResults
+            .filter(r => r.quizID !== undefined && r.quizID !== null)
+            .map(r => String(r.quizID))
+    );
+
+    const completedQuizzes = quizzes.filter(q =>
+        completedQuizIDs.has(String(q.id))
+    );
+
+    const pendingQuizzes = quizzes.filter(q =>
+        !completedQuizIDs.has(String(q.id))
+    );
+
+    const completedCount = completedQuizzes.length;
+    const pendingCount = pendingQuizzes.length;
+
+    const progressPercentage = totalQuizzes > 0
+        ? Math.round((completedCount / totalQuizzes) * 100)
+        : 0;
+
+    let html = `
+        <div class="profile-card">
+            <h3>👤 ${escapeHTML(student.name)}</h3>
+            <p><strong>Student ID:</strong> ${escapeHTML(student.id)}</p>
+
+            <div class="progress-summary">
+                <div class="progress-stat">
+                    <h2>${totalQuizzes}</h2>
+                    <p>Total Quizzes</p>
+                </div>
+
+                <div class="progress-stat">
+                    <h2>${completedCount}</h2>
+                    <p>Completed</p>
+                </div>
+
+                <div class="progress-stat">
+                    <h2>${pendingCount}</h2>
+                    <p>Not Completed</p>
+                </div>
+            </div>
+
+            <p><strong>Overall Progress: ${progressPercentage}%</strong></p>
+
+            <div class="progress-bar">
+                <div class="progress-fill" style="width:${progressPercentage}%"></div>
+            </div>
+        </div>
+    `;
+
+    if (totalQuizzes === 0) {
+        html += '<p class="no-results">දැනට Quiz කිසිවක් සාදා නැත.</p>';
+        details.innerHTML = html;
+        return;
+    }
+
+    html += `<h3>📗 Completed Quizzes (${completedCount})</h3>`;
+
+    if (completedQuizzes.length === 0) {
+        html += '<p class="no-results">මෙම ශිෂ්‍යයා තවම Quiz එකක්වත් කර නැහැ.</p>';
+    } else {
+        completedQuizzes.forEach(quiz => {
+
+            const result = studentResults.find(r =>
+                String(r.quizID) === String(quiz.id)
+            );
+
+            html += `
+                <div class="progress-quiz completed-quiz">
+                    <h3>✓ ${escapeHTML(quiz.title)}</h3>
+                    <p class="progress-completed">Completed</p>
+                    <p><strong>Marks:</strong>
+                        ${Number(result.correct) || 0} / ${Number(result.total) || 0}
+                    </p>
+                    <p><strong>Result:</strong>
+                        ${Number(result.percentage) || 0}%
+                    </p>
+                    <p><strong>Date:</strong>
+                        ${escapeHTML(result.date || "N/A")}
+                    </p>
+                </div>
+            `;
+        });
+    }
+
+    html += `<h3>📙 Not Completed Quizzes (${pendingCount})</h3>`;
+
+    if (pendingQuizzes.length === 0) {
+        html += '<p class="progress-completed">🎉 සියලුම Quiz අවසන් කර ඇත!</p>';
+    } else {
+        pendingQuizzes.forEach(quiz => {
+            html += `
+                <div class="progress-quiz pending-quiz">
+                    <h3>${escapeHTML(quiz.title)}</h3>
+                    <p class="progress-pending">● Not Completed</p>
+                    <p>Questions: ${Math.min(quiz.questions.length,5)} / 5</p>
+                </div>
+            `;
+        });
+    }
+
+    details.innerHTML = html;
+}
+
+/* REFRESH PROGRESS */
+
+function refreshStudentProgress() {
+    updateProgressStudentList();
+}
+
+/* STUDENT RESULTS */
+
+function showResults() {
+    const list = document.getElementById("resultsList");
+    let results = [];
+
+    try {
+        results = JSON.parse(localStorage.getItem("etResults") || "[]");
+        if (!Array.isArray(results)) results = [];
+    } catch(error) {
+        list.innerHTML = '<p class="no-results">ප්‍රතිඵල කියවීමේදී ගැටලුවක් ඇති වුණා.</p>';
+        return;
+    }
+
+    const searchText = document.getElementById("resultSearch").value.trim().toLowerCase();
+
+    const filtered = results.map((r,i)=>({...r,originalIndex:i})).filter(r =>
+        String(r.studentName||"").toLowerCase().includes(searchText) ||
+        String(r.studentID||"").toLowerCase().includes(searchText)
+    );
+
+    document.getElementById("resultCount").textContent = filtered.length + " / " + results.length;
+
+    if (!results.length) {
+        list.innerHTML = '<p class="no-results">තවම කිසිදු ශිෂ්‍යයෙක් Quiz එකක් කර නැත.</p>';
+        return;
+    }
+
+    if (!filtered.length) {
+        list.innerHTML = '<p class="no-results">අදාළ Results හමු වුණේ නැහැ.</p>';
+        return;
+    }
+
+    list.innerHTML = `
+        <div class="results-table-wrapper">
+        <table class="results-table">
+        <thead><tr>
+            <th>No.</th><th>Student Name</th><th>Student ID</th>
+            <th>Quiz</th><th>Marks</th><th>Percentage</th><th>Date & Time</th><th>Profile</th>
+        </tr></thead>
+        <tbody>
+        ${filtered.map((r,i)=>`
+            <tr>
+                <td>${i+1}</td>
+                <td>${escapeHTML(r.studentName||"Unknown")}</td>
+                <td>${escapeHTML(r.studentID||"N/A")}</td>
+                <td>${escapeHTML(r.quizTitle || "Older Result")}</td>
+                <td>${Number(r.correct)||0} / ${Number(r.total)||0}</td>
+                <td>${Number(r.percentage)||0}%</td>
+                <td>${escapeHTML(r.date||"N/A")}</td>
+                <td><button type="button" class="view-profile" onclick="openStudentProfile('${encodeURIComponent(String(r.studentID||""))}')">View Profile</button></td>
+            </tr>
+        `).join("")}
+        </tbody></table></div>
+    `;
+}
+
+function clearResultSearch() {
+    document.getElementById("resultSearch").value = "";
+    showResults();
+}
+
+/* STUDENT PROFILE */
+
+function openStudentProfile(encodedID) {
+    const studentID = decodeURIComponent(encodedID).trim().toLowerCase();
+
+    let results = [];
+
+    try {
+        results = JSON.parse(localStorage.getItem("etResults") || "[]");
+        if (!Array.isArray(results)) results = [];
+    } catch(error) {
+        alert("Student Results කියවීමේදී ගැටලුවක් ඇති වුණා.");
+        return;
+    }
+
+    const studentResults = results.filter(r =>
+        String(r.studentID||"").trim().toLowerCase() === studentID
+    );
+
+    if (!studentResults.length) {
+        alert("Student Results හමු වුණේ නැහැ.");
+        return;
+    }
+
+    const student = studentResults[studentResults.length-1];
+
+    const percentages = studentResults.map(r =>
+        Math.max(0,Math.min(100,Number(r.percentage)||0))
+    );
+
+    const best = Math.max(...percentages);
+    const average = Math.round(percentages.reduce((a,b)=>a+b,0)/percentages.length);
+
+    document.getElementById("profileDetails").innerHTML = `
+        <div class="profile-card">
+            <h3>👤 ${escapeHTML(student.studentName||"Unknown")}</h3>
+            <p><strong>Student ID:</strong> ${escapeHTML(student.studentID||"N/A")}</p>
+            <div class="profile-stat"><h2>${studentResults.length}</h2><p>Quiz Attempts</p></div>
+            <div class="profile-stat"><h2>${best}%</h2><p>Best Result</p></div>
+            <div class="profile-stat"><h2>${average}%</h2><p>Average Result</p></div>
+        </div>
+
+        <h3>📚 Quiz History</h3>
+        <div class="results-table-wrapper">
+        <table class="results-table">
+        <thead><tr><th>No.</th><th>Quiz</th><th>Marks</th><th>Percentage</th><th>Date & Time</th></tr></thead>
+        <tbody>
+        ${[...studentResults].reverse().map((r,i)=>`
+            <tr>
+                <td>${i+1}</td>
+                <td>${escapeHTML(r.quizTitle || "Older Result")}</td>
+                <td>${Number(r.correct)||0}/${Number(r.total)||0}</td>
+                <td>${Number(r.percentage)||0}%</td>
+                <td>${escapeHTML(r.date||"N/A")}</td>
+            </tr>
+        `).join("")}
+        </tbody></table></div>
+    `;
+
+    document.getElementById("studentProfile").style.display = "block";
+    document.getElementById("studentProfile").scrollIntoView({behavior:"smooth"});
+}
+
+function closeStudentProfile() {
+    document.getElementById("studentProfile").style.display = "none";
+    document.getElementById("resultsList").scrollIntoView({behavior:"smooth"});
+}
+
+/* DELETE ALL RESULTS */
+
+function clearResults() {
+    let results = [];
+
+    try {
+        results = JSON.parse(localStorage.getItem("etResults") || "[]");
+        if (!Array.isArray(results)) results = [];
+    } catch(error) {
+        alert("Results කියවීමේදී ගැටලුවක් ඇති වුණා.");
+        return;
+    }
+
+    if (!results.length) {
+        alert("මකා දැමීමට ප්‍රතිඵල නැත.");
+        return;
+    }
+
+    if (confirm("සියලුම ශිෂ්‍ය ප්‍රතිඵල මකා දැමීමට අවශ්‍යද?")) {
+        localStorage.removeItem("etResults");
+        document.getElementById("studentProfile").style.display = "none";
+        showResults();
+        refreshStudentProgress();
+        alert("සියලුම ප්‍රතිඵල මකා දැමුවා.");
+    }
+}
+
+/* ESCAPE HTML */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g,char=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[char]);
+}
+
+/* TEACHER LOGIN */
+
+function checkTeacherLogin(event) {
+    event.preventDefault();
+
+    const password = document.getElementById("teacherPass").value;
+
+    if (password === "ETLAB123") {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+
+        showResults();
+        refreshStudentProgress();
+    } else {
+        alert("Incorrect Password!");
+        document.getElementById("teacherPass").value = "";
+    }
+}
+
+/* START */
+
+createOptions();
+loadQuizzes();
+showQuestions();
+
+</script>
+</body>
+</html>
+
+
+
+
+
+
+

@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ET LAB Quiz - Student Account</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: white;
+    background: linear-gradient(135deg,#101044,#25258a,#7025a8);
+}
+
+.container {
+    width: 100%;
+    max-width: 430px;
+    padding: 30px;
+    background: #ffffff18;
+    border: 1px solid #ffffff40;
+    border-radius: 22px;
+    box-shadow: 0 15px 40px #0005;
+}
+
+h1 {
+    text-align: center;
+    color: #55e6ff;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #ddd;
+    margin-bottom: 25px;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.tabs button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #ffffff25;
+    color: white;
+}
+
+.tabs button.active {
+    background: #55e6ff;
+    color: #101044;
+}
+
+label {
+    display: block;
+    margin: 14px 0 7px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    outline: none;
+    border-radius: 9px;
+    font-size: 15px;
+}
+
+.main-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 22px;
+    border: none;
+    border-radius: 9px;
+    background: #55e6ff;
+    color: #101044;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.main-btn:hover {
+    background: #a1f3ff;
+}
+
+.form-section {
+    display: none;
+}
+
+.form-section.active {
+    display: block;
+}
+
+.message {
+    text-align: center;
+    color: #55e6ff;
+    margin-top: 15px;
+    min-height: 20px;
+}
+
+.back {
+    display: block;
+    text-align: center;
+    color: white;
+    margin-top: 22px;
+    text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>ET LAB Quiz</h1>
+    <p class="subtitle">Student Account Portal</p>
+
+    <div class="tabs">
+        <button id="loginTab" class="active"
+        onclick="showForm('login')">LOGIN</button>
+
+        <button id="registerTab"
+        onclick="showForm('register')">REGISTER</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm" class="form-section active">
+
+        <h2>Welcome Back! 👋</h2>
+
+        <label>Student ID</label>
+        <input type="text" id="loginID"
+        placeholder="Enter Student ID">
+
+        <label>Password</label>
+        <input type="password" id="loginPassword"
+        placeholder="Enter Password">
+
+        <button class="main-btn" onclick="loginStudent()">
+            LOGIN
+        </button>
+
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" class="form-section">
+
+        <h2>Create Account 🎓</h2>
+
+        <label>Student Name</label>
+        <input type="text" id="registerName"
+        placeholder="Enter Your Name">
+
+        <label>Student ID</label>
+        <input type="text" id="registerID"
+        placeholder="Create Student ID">
+
+        <label>Password</label>
+        <input type="password" id="registerPassword"
+        placeholder="Create Password">
+
+        <label>Confirm Password</label>
+        <input type="password" id="confirmPassword"
+        placeholder="Confirm Password">
+
+        <button class="main-btn" onclick="registerStudent()">
+            CREATE ACCOUNT
+        </button>
+
+    </div>
+
+    <p class="message" id="message"></p>
+
+    <a href="index.html" class="back">← Back to Home</a>
+
+</div>
+
+<script>
+
+function showForm(type) {
+
+    document.getElementById("loginForm").classList.remove("active");
+    document.getElementById("registerForm").classList.remove("active");
+
+    document.getElementById("loginTab").classList.remove("active");
+    document.getElementById("registerTab").classList.remove("active");
+
+    document.getElementById("message").textContent = "";
+
+    if (type === "login") {
+        document.getElementById("loginForm").classList.add("active");
+        document.getElementById("loginTab").classList.add("active");
+    } else {
+        document.getElementById("registerForm").classList.add("active");
+        document.getElementById("registerTab").classList.add("active");
+    }
+}
+
+
+// REGISTER STUDENT
+function registerStudent() {
+
+    const name = document.getElementById("registerName").value.trim();
+    const id = document.getElementById("registerID").value.trim();
+    const password = document.getElementById("registerPassword").value;
+    const confirm = document.getElementById("confirmPassword").value;
+
+    const message = document.getElementById("message");
+
+    if (!name || !id || !password || !confirm) {
+        message.textContent = "සියලුම විස්තර ඇතුළත් කරන්න.";
+        return;
+    }
+
+    if (password.length < 6) {
+        message.textContent = "Password එක අවම වශයෙන් අකුරු 6ක් විය යුතුයි.";
+        return;
+    }
+
+    if (password !== confirm) {
+        message.textContent = "Password දෙක ගැළපෙන්නේ නැහැ.";
+        return;
+    }
+
+    let students = JSON.parse(localStorage.getItem("etStudents") || "[]");
+
+    const exists = students.some(student =>
+        student.id.toLowerCase() === id.toLowerCase()
+    );
+
+    if (exists) {
+        message.textContent = "මෙම Student ID එක දැනටමත් භාවිතා කරයි.";
+        return;
+    }
+
+    const newStudent = {
+        name: name,
+        id: id,
+        password: password
+    };
+
+    students.push(newStudent);
+
+    try {
+        localStorage.setItem("etStudents", JSON.stringify(students));
+    } catch (error) {
+        message.textContent = "Account එක Save කිරීමට නොහැකි වුණා.";
+        return;
+    }
+
+    document.getElementById("loginID").value = id;
+    document.getElementById("registerName").value = "";
+    document.getElementById("registerID").value = "";
+    document.getElementById("registerPassword").value = "";
+    document.getElementById("confirmPassword").value = "";
+
+    showForm("login");
+
+    message.textContent = "Account එක සාර්ථකව හැදුවා! දැන් Login වෙන්න.";
+}
+
+
+// STUDENT LOGIN
+function loginStudent() {
+
+    const id = document.getElementById("loginID").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const message = document.getElementById("message");
+
+    if (!id || !password) {
+        message.textContent = "Student ID සහ Password ඇතුළත් කරන්න.";
+        return;
+    }
+
+    let students = JSON.parse(localStorage.getItem("etStudents") || "[]");
+
+    const student = students.find(s =>
+        s.id.toLowerCase() === id.toLowerCase() &&
+        s.password === password
+    );
+
+    if (!student) {
+        message.textContent = "Student ID හෝ Password වැරදියි.";
+        return;
+    }
+
+    localStorage.setItem("currentStudent", JSON.stringify({
+        name: student.name,
+        id: student.id
+    }));
+
+    window.location.href = "student.html";
+}
+
+</script>
+
+</body>
+</html>
+
