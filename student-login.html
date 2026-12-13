@@ -1,123 +1,144 @@
 
+
 <!DOCTYPE html>
 <html lang="si">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ET LAB Quiz - Student Account</title>
+<title>ET LAB Quiz - Student Login</title>
 
 <style>
 * {
     box-sizing: border-box;
-    font-family: Arial, sans-serif;
 }
 
 body {
     margin: 0;
     min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 20px;
-    color: white;
-    background: linear-gradient(135deg,#101044,#25258a,#7025a8);
 }
 
 .container {
+    background: white;
     width: 100%;
     max-width: 430px;
     padding: 30px;
-    background: #ffffff18;
-    border: 1px solid #ffffff40;
-    border-radius: 22px;
-    box-shadow: 0 15px 40px #0005;
+    border-radius: 20px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.2);
 }
 
 h1 {
     text-align: center;
-    color: #55e6ff;
-    margin-bottom: 5px;
+    color: #5b4bc4;
+    margin-bottom: 8px;
 }
 
 .subtitle {
     text-align: center;
-    color: #ddd;
+    color: #777;
     margin-bottom: 25px;
 }
 
 .tabs {
     display: flex;
     gap: 10px;
-    margin-bottom: 25px;
+    margin-bottom: 22px;
 }
 
 .tabs button {
     flex: 1;
     padding: 12px;
     border: none;
-    border-radius: 9px;
-    cursor: pointer;
+    border-radius: 10px;
+    background: #eeeaff;
+    color: #5b4bc4;
     font-weight: bold;
-    background: #ffffff25;
-    color: white;
+    cursor: pointer;
 }
 
 .tabs button.active {
-    background: #55e6ff;
-    color: #101044;
+    background: #6655d9;
+    color: white;
+}
+
+.form-group {
+    margin-bottom: 15px;
 }
 
 label {
     display: block;
-    margin: 14px 0 7px;
+    margin-bottom: 7px;
+    color: #333;
+    font-weight: bold;
 }
 
 input {
     width: 100%;
     padding: 13px;
-    border: none;
-    outline: none;
-    border-radius: 9px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
     font-size: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #6655d9;
+    box-shadow: 0 0 0 2px rgba(102,85,217,0.12);
 }
 
 .main-btn {
     width: 100%;
     padding: 14px;
-    margin-top: 22px;
     border: none;
-    border-radius: 9px;
-    background: #55e6ff;
-    color: #101044;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
+    margin-top: 8px;
 }
 
-.main-btn:hover {
-    background: #a1f3ff;
-}
-
-.form-section {
-    display: none;
-}
-
-.form-section.active {
-    display: block;
+.main-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .message {
-    text-align: center;
-    color: #55e6ff;
     margin-top: 15px;
-    min-height: 20px;
+    padding: 12px;
+    border-radius: 9px;
+    text-align: center;
+    display: none;
+    line-height: 1.5;
 }
 
-.back {
+.message.success {
+    display: block;
+    background: #e7f8ed;
+    color: #16733a;
+}
+
+.message.error {
+    display: block;
+    background: #ffe9e9;
+    color: #bd2525;
+}
+
+.hidden {
+    display: none;
+}
+
+.back-link {
     display: block;
     text-align: center;
-    color: white;
-    margin-top: 22px;
+    margin-top: 20px;
+    color: #6655d9;
     text-decoration: none;
 }
 </style>
@@ -132,184 +153,421 @@ input {
 
     <div class="tabs">
         <button id="loginTab" class="active"
-        onclick="showForm('login')">LOGIN</button>
+            onclick="showForm('login')">Login</button>
 
         <button id="registerTab"
-        onclick="showForm('register')">REGISTER</button>
+            onclick="showForm('register')">Register</button>
     </div>
 
     <!-- LOGIN FORM -->
-    <div id="loginForm" class="form-section active">
 
-        <h2>Welcome Back! 👋</h2>
+    <div id="loginForm">
 
-        <label>Student ID</label>
-        <input type="text" id="loginID"
-        placeholder="Enter Student ID">
+        <div class="form-group">
+            <label>Student ID</label>
+            <input type="text" id="loginId"
+                placeholder="Enter Student ID"
+                autocomplete="username">
+        </div>
 
-        <label>Password</label>
-        <input type="password" id="loginPassword"
-        placeholder="Enter Password">
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword"
+                placeholder="Enter Password"
+                autocomplete="current-password">
+        </div>
 
-        <button class="main-btn" onclick="loginStudent()">
-            LOGIN
-        </button>
+        <button class="main-btn" id="loginBtn"
+            onclick="studentLogin()">Login</button>
 
     </div>
 
     <!-- REGISTER FORM -->
-    <div id="registerForm" class="form-section">
 
-        <h2>Create Account 🎓</h2>
+    <div id="registerForm" class="hidden">
 
-        <label>Student Name</label>
-        <input type="text" id="registerName"
-        placeholder="Enter Your Name">
+        <div class="form-group">
+            <label>Student Name</label>
+            <input type="text" id="studentName"
+                placeholder="Enter your name"
+                autocomplete="name">
+        </div>
 
-        <label>Student ID</label>
-        <input type="text" id="registerID"
-        placeholder="Create Student ID">
+        <div class="form-group">
+            <label>Student ID</label>
+            <input type="text" id="studentId"
+                placeholder="Create Student ID"
+                autocomplete="username">
+        </div>
 
-        <label>Password</label>
-        <input type="password" id="registerPassword"
-        placeholder="Create Password">
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="registerPassword"
+                placeholder="Create Password"
+                autocomplete="new-password">
+        </div>
 
-        <label>Confirm Password</label>
-        <input type="password" id="confirmPassword"
-        placeholder="Confirm Password">
+        <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" id="confirmPassword"
+                placeholder="Confirm Password"
+                autocomplete="new-password">
+        </div>
 
-        <button class="main-btn" onclick="registerStudent()">
-            CREATE ACCOUNT
-        </button>
+        <button class="main-btn" id="registerBtn"
+            onclick="studentRegister()">Create Account</button>
 
     </div>
 
-    <p class="message" id="message"></p>
+    <div id="message" class="message"></div>
 
-    <a href="index.html" class="back">← Back to Home</a>
+    <a href="index.html" class="back-link">← Back to Home</a>
 
 </div>
 
-<script>
 
-function showForm(type) {
+<script type="module">
 
-    document.getElementById("loginForm").classList.remove("active");
-    document.getElementById("registerForm").classList.remove("active");
+// Firebase imports
 
-    document.getElementById("loginTab").classList.remove("active");
-    document.getElementById("registerTab").classList.remove("active");
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 
+import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut
+}
+from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+import {
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc
+}
+from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+
+// Firebase Configuration
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDKGrzGu_tcqPBXalu3GUFAsU-vRky2OBM",
+    authDomain: "et-quiz-website.firebaseapp.com",
+    projectId: "et-quiz-website",
+    storageBucket: "et-quiz-website.firebasestorage.app",
+    messagingSenderId: "97010850928",
+    appId: "1:97010850928:web:4465770ca386ef887768b5",
+    measurementId: "G-PYS7E55S6G"
+};
+
+
+// Initialize Firebase
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+
+// Form switching
+
+window.showForm = function(type) {
+
+    document.getElementById("message").className = "message";
     document.getElementById("message").textContent = "";
 
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+
+    const loginTab = document.getElementById("loginTab");
+    const registerTab = document.getElementById("registerTab");
+
     if (type === "login") {
-        document.getElementById("loginForm").classList.add("active");
-        document.getElementById("loginTab").classList.add("active");
+
+        loginForm.classList.remove("hidden");
+        registerForm.classList.add("hidden");
+
+        loginTab.classList.add("active");
+        registerTab.classList.remove("active");
+
     } else {
-        document.getElementById("registerForm").classList.add("active");
-        document.getElementById("registerTab").classList.add("active");
+
+        loginForm.classList.add("hidden");
+        registerForm.classList.remove("hidden");
+
+        loginTab.classList.remove("active");
+        registerTab.classList.add("active");
     }
+};
+
+
+// Student ID to internal Firebase email
+
+function makeStudentEmail(id) {
+
+    return "student-" + id.toLowerCase() + "@etlab.invalid";
+
 }
 
 
-// REGISTER STUDENT
-function registerStudent() {
+// Display messages
 
-    const name = document.getElementById("registerName").value.trim();
-    const id = document.getElementById("registerID").value.trim();
+function showMessage(message, type) {
+
+    const box = document.getElementById("message");
+
+    box.textContent = message;
+    box.className = "message " + type;
+
+}
+
+
+// Button loading
+
+function setButtonLoading(buttonId, loading, normalText) {
+
+    const button = document.getElementById(buttonId);
+
+    button.disabled = loading;
+    button.textContent = loading ? "Please wait..." : normalText;
+
+}
+
+
+// Firebase error messages
+
+function getErrorMessage(error) {
+
+    switch (error.code) {
+
+        case "auth/email-already-in-use":
+            return "මෙම Student ID එක දැනටමත් භාවිතා කරලා තියෙනවා.";
+
+        case "auth/invalid-email":
+            return "Student ID එක නිවැරදිදැයි පරීක්ෂා කරන්න.";
+
+        case "auth/weak-password":
+            return "Password එක අවම වශයෙන් අකුරු 6ක් විය යුතුයි.";
+
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+            return "Student ID හෝ Password වැරදියි.";
+
+        case "auth/network-request-failed":
+            return "Internet Connection එක පරීක්ෂා කරන්න.";
+
+        case "auth/too-many-requests":
+            return "බොහෝ වාරයක් උත්සාහ කර ඇත. පසුව නැවත උත්සාහ කරන්න.";
+
+        default:
+            return error.message || "දෝෂයක් ඇතිවුණා. නැවත උත්සාහ කරන්න.";
+    }
+
+}
+
+
+// STUDENT REGISTRATION
+
+window.studentRegister = async function() {
+
+    const name = document.getElementById("studentName").value.trim();
+    const id = document.getElementById("studentId").value.trim();
     const password = document.getElementById("registerPassword").value;
-    const confirm = document.getElementById("confirmPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
 
-    const message = document.getElementById("message");
+    if (!name || !id || !password || !confirmPassword) {
 
-    if (!name || !id || !password || !confirm) {
-        message.textContent = "සියලුම විස්තර ඇතුළත් කරන්න.";
+        showMessage("කරුණාකර සියලුම තොරතුරු ඇතුළත් කරන්න.", "error");
+        return;
+
+    }
+
+    if (!/^[a-zA-Z0-9._-]{3,30}$/.test(id)) {
+
+        showMessage(
+            "Student ID එකට ඉංග්‍රීසි අකුරු, ඉලක්කම්, dot, underscore හෝ hyphen භාවිතා කරන්න. අකුරු 3-30 අතර විය යුතුයි.",
+            "error"
+        );
+
         return;
     }
 
     if (password.length < 6) {
-        message.textContent = "Password එක අවම වශයෙන් අකුරු 6ක් විය යුතුයි.";
+
+        showMessage("Password එක අවම වශයෙන් අකුරු 6ක් විය යුතුයි.", "error");
         return;
+
     }
 
-    if (password !== confirm) {
-        message.textContent = "Password දෙක ගැළපෙන්නේ නැහැ.";
+    if (password !== confirmPassword) {
+
+        showMessage("Passwords දෙක සමාන නැහැ.", "error");
         return;
+
     }
 
-    let students = JSON.parse(localStorage.getItem("etStudents") || "[]");
-
-    const exists = students.some(student =>
-        student.id.toLowerCase() === id.toLowerCase()
-    );
-
-    if (exists) {
-        message.textContent = "මෙම Student ID එක දැනටමත් භාවිතා කරයි.";
-        return;
-    }
-
-    const newStudent = {
-        name: name,
-        id: id,
-        password: password
-    };
-
-    students.push(newStudent);
+    setButtonLoading("registerBtn", true, "Create Account");
 
     try {
-        localStorage.setItem("etStudents", JSON.stringify(students));
+
+        const email = makeStudentEmail(id);
+
+        // Create Firebase Authentication account
+
+        const credential = await createUserWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        // Save student profile in Firestore
+
+        await setDoc(doc(db, "users", credential.user.uid), {
+
+            name: name,
+            studentId: id,
+            role: "student"
+
+        });
+
+        // IMPORTANT: Sign out using Firebase modular function
+
+        await signOut(auth);
+
+        showMessage(
+            "Student Account එක සාර්ථකව නිර්මාණය කළා! දැන් Login වෙන්න.",
+            "success"
+        );
+
+        // Clear registration fields
+
+        document.getElementById("studentName").value = "";
+        document.getElementById("studentId").value = "";
+        document.getElementById("registerPassword").value = "";
+        document.getElementById("confirmPassword").value = "";
+
+        // Switch to login form
+
+        setTimeout(() => {
+
+            showForm("login");
+
+        }, 1800);
+
     } catch (error) {
-        message.textContent = "Account එක Save කිරීමට නොහැකි වුණා.";
-        return;
+
+        console.error(error);
+
+        showMessage(getErrorMessage(error), "error");
+
+    } finally {
+
+        setButtonLoading("registerBtn", false, "Create Account");
+
     }
 
-    document.getElementById("loginID").value = id;
-    document.getElementById("registerName").value = "";
-    document.getElementById("registerID").value = "";
-    document.getElementById("registerPassword").value = "";
-    document.getElementById("confirmPassword").value = "";
-
-    showForm("login");
-
-    message.textContent = "Account එක සාර්ථකව හැදුවා! දැන් Login වෙන්න.";
-}
+};
 
 
 // STUDENT LOGIN
-function loginStudent() {
 
-    const id = document.getElementById("loginID").value.trim();
+window.studentLogin = async function() {
+
+    const id = document.getElementById("loginId").value.trim();
     const password = document.getElementById("loginPassword").value;
 
-    const message = document.getElementById("message");
-
     if (!id || !password) {
-        message.textContent = "Student ID සහ Password ඇතුළත් කරන්න.";
+
+        showMessage("Student ID සහ Password ඇතුළත් කරන්න.", "error");
         return;
+
     }
 
-    let students = JSON.parse(localStorage.getItem("etStudents") || "[]");
+    if (!/^[a-zA-Z0-9._-]{3,30}$/.test(id)) {
 
-    const student = students.find(s =>
-        s.id.toLowerCase() === id.toLowerCase() &&
-        s.password === password
-    );
-
-    if (!student) {
-        message.textContent = "Student ID හෝ Password වැරදියි.";
+        showMessage("Student ID එක නිවැරදිව ඇතුළත් කරන්න.", "error");
         return;
+
     }
 
-    localStorage.setItem("currentStudent", JSON.stringify({
-        name: student.name,
-        id: student.id
-    }));
+    setButtonLoading("loginBtn", true, "Login");
 
-    window.location.href = "student.html";
-}
+    try {
+
+        const email = makeStudentEmail(id);
+
+        // Firebase login
+
+        const credential = await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        // Get student profile
+
+        const userDoc = await getDoc(
+            doc(db, "users", credential.user.uid)
+        );
+
+        if (!userDoc.exists()) {
+
+            await signOut(auth);
+
+            showMessage(
+                "Student Profile එක සොයාගන්න බැහැ. Teacher සමඟ සම්බන්ධ වන්න.",
+                "error"
+            );
+
+            return;
+        }
+
+        const student = userDoc.data();
+
+        // Check account role
+
+        if (student.role !== "student") {
+
+            await signOut(auth);
+
+            showMessage("මෙය Student Account එකක් නොවේ.", "error");
+            return;
+
+        }
+
+        // Save current student information
+
+        localStorage.setItem("currentStudent", JSON.stringify({
+
+            name: student.name,
+            id: student.studentId,
+            uid: credential.user.uid
+
+        }));
+
+        showMessage("Login සාර්ථකයි! Quiz එකට පිවිසෙමින්...", "success");
+
+        // Go to student dashboard
+
+        window.location.href = "student.html";
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(getErrorMessage(error), "error");
+
+    } finally {
+
+        setButtonLoading("loginBtn", false, "Login");
+
+    }
+
+};
 
 </script>
 
 </body>
 </html>
-
