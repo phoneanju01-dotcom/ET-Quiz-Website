@@ -14,10 +14,11 @@ body{margin:0;padding:20px;color:white;background:linear-gradient(135deg,#101044
 header{text-align:center;margin-bottom:30px}
 header h1{color:#55e6ff}
 .panel{background:#ffffff15;border:1px solid #ffffff35;border-radius:15px;padding:22px;margin-bottom:22px}
-input[type=text],select{width:100%;padding:13px;margin:8px 0 15px;border:0;border-radius:8px;font-size:15px}
+input[type=text],input[type=email],input[type=password],select{width:100%;padding:13px;margin:8px 0 15px;border:0;border-radius:8px;font-size:15px}
 .option{display:flex;align-items:center;gap:10px;margin:8px 0}
 .option input[type=radio]{width:19px;height:19px}
 button{border:0;border-radius:8px;padding:12px 16px;cursor:pointer;font-weight:bold;margin:5px}
+button:disabled{opacity:.5;cursor:not-allowed}
 .save,.refresh,.view-profile{background:#55e6ff;color:#101044}
 .delete,.clear-results,.delete-all-quizzes{background:#ff5555;color:white}
 .edit{background:#ffc857;color:#222}
@@ -26,7 +27,7 @@ button{border:0;border-radius:8px;padding:12px 16px;cursor:pointer;font-weight:b
 .login-screen{position:fixed;inset:0;z-index:9999;display:flex;justify-content:center;align-items:center;padding:20px;background:linear-gradient(135deg,#101044,#25258a,#7025a8)}
 .login-card{width:100%;max-width:400px;padding:35px;text-align:center;background:#ffffff18;border:1px solid #ffffff45;border-radius:22px}
 .login-card h1{color:#55e6ff}
-.login-card input{width:100%;padding:14px;margin:15px 0;border:0;border-radius:9px;font-size:16px}
+.login-card input{width:100%;padding:14px;margin:10px 0;border:0;border-radius:9px;font-size:16px}
 .login-card button{width:100%;padding:14px;background:#55e6ff;color:#101044}
 .image-upload{margin:18px 0;padding:18px;border:2px dashed #55e6ff;border-radius:12px;background:#ffffff10}
 .image-upload input{display:block;width:100%;margin-top:12px;color:white}
@@ -50,79 +51,24 @@ small{color:#b9eaff}
 .profile-back{background:#ffc857;color:#222}
 .quiz-card h3{color:#55e6ff}
 .quiz-info{color:#d9dcff}
-
-/* STUDENT QUIZ PROGRESS */
-
-.progress-summary{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
-    gap:12px;
-    margin:18px 0;
-}
-.progress-stat{
-    background:#ffffff18;
-    padding:18px;
-    border-radius:12px;
-    text-align:center;
-}
-.progress-stat h2{
-    color:#55e6ff;
-    font-size:30px;
-    margin:5px 0;
-}
-.progress-stat p{
-    margin:5px 0;
-    color:#e0e7ff;
-}
-.progress-completed{
-    color:#86efac;
-    font-weight:bold;
-}
-.progress-pending{
-    color:#fcd34d;
-    font-weight:bold;
-}
-.progress-bar{
-    width:100%;
-    height:13px;
-    background:#ffffff25;
-    border-radius:20px;
-    overflow:hidden;
-    margin:15px 0;
-}
-.progress-fill{
-    height:100%;
-    background:linear-gradient(90deg,#55e6ff,#86efac);
-    width:0%;
-    transition:width .3s;
-}
-.progress-quiz{
-    background:#ffffff18;
-    border:1px solid #ffffff25;
-    border-radius:10px;
-    padding:16px;
-    margin:12px 0;
-}
-.progress-quiz h3{
-    color:#55e6ff;
-    margin:0 0 10px;
-}
+.progress-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}
+.progress-stat{background:#ffffff18;padding:18px;border-radius:12px;text-align:center}
+.progress-stat h2{color:#55e6ff;font-size:30px;margin:5px 0}
+.progress-stat p{margin:5px 0;color:#e0e7ff}
+.progress-completed{color:#86efac;font-weight:bold}
+.progress-pending{color:#fcd34d;font-weight:bold}
+.progress-bar{width:100%;height:13px;background:#ffffff25;border-radius:20px;overflow:hidden;margin:15px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,#55e6ff,#86efac);transition:width .3s}
+.progress-quiz{background:#ffffff18;border:1px solid #ffffff25;border-radius:10px;padding:16px;margin:12px 0}
+.progress-quiz h3{color:#55e6ff;margin:0 0 10px}
 .progress-quiz p{margin:7px 0}
 .progress-quiz.completed-quiz{border-left:5px solid #86efac}
 .progress-quiz.pending-quiz{border-left:5px solid #fcd34d}
-.progress-filter{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-}
-.progress-filter input{flex:1;min-width:200px}
-.progress-filter select{flex:1;min-width:200px}
-
-@media(max-width:600px){
-    body{padding:10px}
-    .panel{padding:14px}
-    .profile-stat{min-width:100px}
-}
+.progress-filter{display:flex;gap:10px;flex-wrap:wrap}
+.progress-filter input,.progress-filter select{flex:1;min-width:200px}
+.status{padding:12px;border-radius:8px;background:#ffffff18;margin:12px 0}
+.logout{background:#ff7777;color:white}
+@media(max-width:600px){body{padding:10px}.panel{padding:14px}.profile-stat{min-width:100px}}
 </style>
 </head>
 
@@ -133,11 +79,12 @@ small{color:#b9eaff}
         <h1>ET LAB Quiz</h1>
         <h2>Teacher Login</h2>
         <p>Welcome Back, Teacher!</p>
-        <form onsubmit="checkTeacherLogin(event)">
+        <form id="teacherLoginForm">
+            <input type="email" id="teacherEmail" placeholder="Teacher Email" required>
             <input type="password" id="teacherPass" placeholder="Enter your password" required>
-            <button type="submit">LOGIN</button>
+            <button type="submit" id="loginButton">LOGIN</button>
         </form>
-        <p>Authorized Teachers Only</p>
+        <p id="loginMessage">Authorized Teachers Only</p>
     </div>
 </div>
 
@@ -147,9 +94,9 @@ small{color:#b9eaff}
     <h1>ET LAB Quiz</h1>
     <p>Teacher Dashboard</p>
     <a class="back" href="index.html">← Home Page</a>
+    <br>
+    <button class="logout" onclick="teacherLogout()">Logout</button>
 </header>
-
-<!-- QUIZ MANAGEMENT -->
 
 <div class="panel">
     <h2>📚 Quiz Management</h2>
@@ -172,8 +119,6 @@ small{color:#b9eaff}
     <div id="quizList"></div>
 </div>
 
-<!-- ADD QUESTION -->
-
 <div class="panel" id="questionPanel">
     <h2>📝 Add New Question</h2>
     <p id="selectedQuizMessage">මුලින්ම Quiz එකක් සාදා හෝ තෝරාගන්න.</p>
@@ -191,36 +136,23 @@ small{color:#b9eaff}
 
     <h3>පිළිතුරු තේරීම් 5</h3>
     <div id="options"></div>
-
     <p><small>නිවැරදි පිළිතුර අසල ඇති රවුම තෝරන්න.</small></p>
 
     <button type="button" class="save" onclick="saveQuestion()">Save Question</button>
     <button type="button" onclick="clearForm()">Clear</button>
 </div>
 
-<!-- SAVED QUESTIONS -->
-
 <div class="panel">
     <h2>📖 Selected Quiz Questions</h2>
-    <div id="questionList">
-        <p>Quiz එකක් තෝරාගන්න.</p>
-    </div>
+    <div id="questionList"><p>Quiz එකක් තෝරගන්න.</p></div>
 </div>
-
-<!-- NEW: STUDENT QUIZ PROGRESS -->
 
 <div class="panel" id="progressPanel">
     <h2>🎓 Student Quiz Progress</h2>
     <p>එක් එක් ශිෂ්‍යයා කරලා අවසන් කළ සහ තවම නොකළ Quiz මෙතැනින් බලන්න.</p>
 
     <div class="progress-filter">
-        <input
-            type="text"
-            id="progressSearch"
-            placeholder="🔍 Student Name හෝ Student ID සොයන්න..."
-            oninput="updateProgressStudentList()"
-        >
-
+        <input type="text" id="progressSearch" placeholder="🔍 Student Name හෝ Student ID සොයන්න..." oninput="updateProgressStudentList()">
         <select id="progressStudentSelector" onchange="showStudentProgress()">
             <option value="">Student කෙනෙක් තෝරන්න</option>
         </select>
@@ -230,12 +162,8 @@ small{color:#b9eaff}
         <p class="no-results">මුලින්ම Student කෙනෙක් සොයා තෝරන්න.</p>
     </div>
 
-    <button type="button" class="refresh" onclick="refreshStudentProgress()">
-        🔄 Refresh Student Progress
-    </button>
+    <button type="button" class="refresh" onclick="refreshStudentProgress()">🔄 Refresh Student Progress</button>
 </div>
-
-<!-- STUDENT RESULTS -->
 
 <div class="panel" id="resultsPanel">
     <h2>📊 Student Results</h2>
@@ -260,63 +188,154 @@ small{color:#b9eaff}
 
 </div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+
+import {
+    getAuth,
+    signInWithEmailAndPassword,
+    signOut
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+import {
+    getFirestore,
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    setDoc,
+    deleteDoc,
+    query,
+    where
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDKGrzGu_tcqPBXalu3GUFAsU-vRky2OBM",
+    authDomain: "et-quiz-website.firebaseapp.com",
+    projectId: "et-quiz-website",
+    storageBucket: "et-quiz-website.firebasestorage.app",
+    messagingSenderId: "97010850928",
+    appId: "1:97010850928:web:4465770ca386ef887768b5",
+    measurementId: "G-PYS7E55S6G"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
 const letters = ["A","B","C","D","E"];
 
 let quizzes = [];
+let results = [];
+let students = [];
 let selectedQuizID = "";
 let editingIndex = -1;
 let selectedImage = "";
 
-/* LOAD QUIZZES */
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g,char=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[char]);
+}
 
-function loadQuizzes() {
+function getSelectedQuiz() {
+    return quizzes.find(q => q.id === selectedQuizID) || null;
+}
+
+function setMessage(message) {
+    document.getElementById("loginMessage").textContent = message;
+}
+
+/* TEACHER LOGIN */
+
+async function checkTeacherLogin(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("teacherEmail").value.trim();
+    const password = document.getElementById("teacherPass").value;
+    const button = document.getElementById("loginButton");
+
+    button.disabled = true;
+    setMessage("Logging in...");
+
     try {
-        quizzes = JSON.parse(localStorage.getItem("etQuizzes") || "[]");
-        if (!Array.isArray(quizzes)) quizzes = [];
+        const credential = await signInWithEmailAndPassword(auth,email,password);
+
+        const userDoc = await getDoc(doc(db,"users",credential.user.uid));
+
+        if (!userDoc.exists() || userDoc.data().role !== "teacher") {
+            await signOut(auth);
+            throw new Error("මෙම Account එකට Teacher අවසරය ලබාදී නැහැ.");
+        }
+
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+
+        await loadQuizzes();
+        await refreshStudentProgress();
+        await showResults();
+
     } catch(error) {
-        quizzes = [];
+        console.error(error);
+        setMessage(error.message || "Login අසාර්ථකයි.");
+        alert("Login අසාර්ථකයි.\nEmail සහ Password පරීක්ෂා කරන්න.\n\n" + error.message);
+    } finally {
+        button.disabled = false;
     }
+}
 
-    let oldQuestions = [];
+async function teacherLogout() {
+    if (!confirm("Logout වීමට අවශ්‍යද?")) return;
 
+    await signOut(auth);
+    location.reload();
+}
+
+document.getElementById("teacherLoginForm").addEventListener("submit",checkTeacherLogin);
+
+/* FIRESTORE QUIZZES */
+
+async function loadQuizzes() {
     try {
-        oldQuestions = JSON.parse(localStorage.getItem("etQuestions") || "[]");
-    } catch(error) {
-        oldQuestions = [];
-    }
+        const snapshot = await getDocs(collection(db,"quizzes"));
 
-    if (quizzes.length === 0 && Array.isArray(oldQuestions) && oldQuestions.length > 0) {
-        const migratedQuestions = oldQuestions.map(q => ({
-            question: q.question,
-            options: q.options,
-            correct: q.correct,
-            image: q.image || ""
+        quizzes = snapshot.docs.map(d => ({
+            id: d.id,
+            ...d.data()
         }));
 
-        quizzes.push({
-            id: "quiz_" + Date.now(),
-            title: "Quiz 01 - පැරණි ප්‍රශ්න",
-            questions: migratedQuestions
-        });
+        quizzes.sort((a,b) => String(a.title).localeCompare(String(b.title)));
 
-        saveQuizzes();
+        if (!quizzes.some(q => q.id === selectedQuizID)) {
+            selectedQuizID = quizzes.length ? quizzes[0].id : "";
+        }
+
+        updateQuizSelector();
+        showQuestions();
+
+    } catch(error) {
+        console.error(error);
+        alert("Quiz ලබාගැනීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.");
+    }
+}
+
+async function saveQuizToFirebase(quiz) {
+    const data = {
+        title: quiz.title,
+        questions: quiz.questions || [],
+        updatedAt: new Date().toISOString()
+    };
+
+    const size = new Blob([JSON.stringify(data)]).size;
+
+    if (size > 700000) {
+        throw new Error("මෙම Quiz එකේ Photo/දත්ත ප්‍රමාණය වැඩියි. කුඩා Photo භාවිතා කරන්න.");
     }
 
-    if (quizzes.length > 0) selectedQuizID = quizzes[0].id;
-
-    updateQuizSelector();
+    await setDoc(doc(db,"quizzes",quiz.id),data);
 }
 
-/* SAVE QUIZZES */
-
-function saveQuizzes() {
-    localStorage.setItem("etQuizzes", JSON.stringify(quizzes));
-}
-
-/* CREATE QUIZ */
-
-function createQuiz() {
+async function createQuiz() {
     const title = document.getElementById("newQuizTitle").value.trim();
 
     if (!title) {
@@ -326,43 +345,33 @@ function createQuiz() {
 
     const quiz = {
         id: "quiz_" + Date.now() + "_" + Math.random().toString(36).slice(2,7),
-        title: title,
+        title,
         questions: []
     };
 
-    quizzes.push(quiz);
-    selectedQuizID = quiz.id;
-
     try {
-        saveQuizzes();
+        await saveQuizToFirebase(quiz);
+        quizzes.push(quiz);
+        selectedQuizID = quiz.id;
+
+        document.getElementById("newQuizTitle").value = "";
+        updateQuizSelector();
+        clearForm();
+        showQuestions();
+
+        alert("අලුත් Quiz එක Firebase එකේ Save කළා!");
     } catch(error) {
-        quizzes.pop();
-        selectedQuizID = quizzes.length ? quizzes[0].id : "";
-        alert("Quiz එක Save කිරීමට නොහැකි වුණා.");
-        return;
+        console.error(error);
+        alert("Quiz එක Save කිරීමට නොහැකි වුණා.\n" + error.message);
     }
-
-    document.getElementById("newQuizTitle").value = "";
-
-    updateQuizSelector();
-    clearForm();
-    showQuestions();
-    refreshStudentProgress();
-
-    alert("අලුත් Quiz එක සාර්ථකව සාදන ලදී!");
 }
-
-/* SELECT QUIZ */
 
 function selectQuiz() {
     selectedQuizID = document.getElementById("quizSelector").value;
-
     clearForm();
-    showQuestions();
     updateQuizSelector();
+    showQuestions();
 }
-
-/* UPDATE SELECTOR */
 
 function updateQuizSelector() {
     const selector = document.getElementById("quizSelector");
@@ -379,7 +388,7 @@ function updateQuizSelector() {
     document.getElementById("quizDetails").innerHTML = quiz ? `
         <div class="quiz-card">
             <h3>${escapeHTML(quiz.title)}</h3>
-            <p class="quiz-info">ප්‍රශ්න: ${quiz.questions.length} / 5</p>
+            <p class="quiz-info">ප්‍රශ්න: ${(quiz.questions || []).length} / 5</p>
             <button type="button" class="edit" onclick="renameQuiz()">✏️ Rename Quiz</button>
             <button type="button" class="delete" onclick="deleteQuiz()">Delete Quiz</button>
         </div>
@@ -392,18 +401,11 @@ function updateQuizSelector() {
     document.getElementById("questionPanel").style.opacity = quiz ? "1" : "0.65";
 }
 
-function getSelectedQuiz() {
-    return quizzes.find(q => q.id === selectedQuizID) || null;
-}
-
-/* RENAME QUIZ */
-
-function renameQuiz() {
+async function renameQuiz() {
     const quiz = getSelectedQuiz();
     if (!quiz) return;
 
-    const newTitle = prompt("අලුත් Quiz නම ඇතුළත් කරන්න:", quiz.title);
-
+    const newTitle = prompt("අලුත් Quiz නම ඇතුළත් කරන්න:",quiz.title);
     if (newTitle === null) return;
 
     if (!newTitle.trim()) {
@@ -415,83 +417,65 @@ function renameQuiz() {
     quiz.title = newTitle.trim();
 
     try {
-        saveQuizzes();
+        await saveQuizToFirebase(quiz);
+        updateQuizSelector();
+        showQuestions();
+        alert("Quiz නම වෙනස් කළා.");
     } catch(error) {
         quiz.title = oldTitle;
-        alert("Quiz නම Save කිරීමට නොහැකි වුණා.");
-        return;
+        alert("Quiz නම Save කිරීමට නොහැකි වුණා.\n" + error.message);
     }
-
-    updateQuizSelector();
-    showQuestions();
-    refreshStudentProgress();
-    showResults();
 }
 
-/* DELETE ONE QUIZ */
-
-function deleteQuiz() {
+async function deleteQuiz() {
     const quiz = getSelectedQuiz();
     if (!quiz) return;
 
-    if (!confirm(`"${quiz.title}" සහ එහි සියලුම ප්‍රශ්න මකා දැමීමට අවශ්‍යද?`)) return;
-
-    const oldQuizzes = JSON.stringify(quizzes);
-    const oldSelectedID = selectedQuizID;
-
-    quizzes = quizzes.filter(q => q.id !== selectedQuizID);
-    selectedQuizID = quizzes.length ? quizzes[0].id : "";
+    if (!confirm(`"${quiz.title}" සහ එහි ප්‍රශ්න මකා දැමීමට අවශ්‍යද?`)) return;
 
     try {
-        saveQuizzes();
-    } catch(error) {
-        quizzes = JSON.parse(oldQuizzes);
-        selectedQuizID = oldSelectedID;
-        alert("Quiz එක මකා දැමීමට නොහැකි වුණා.");
-        return;
-    }
+        await deleteDoc(doc(db,"quizzes",quiz.id));
 
-    clearForm();
-    updateQuizSelector();
-    showQuestions();
-    refreshStudentProgress();
+        quizzes = quizzes.filter(q => q.id !== quiz.id);
+        selectedQuizID = quizzes.length ? quizzes[0].id : "";
+
+        clearForm();
+        updateQuizSelector();
+        showQuestions();
+
+        alert("Quiz එක මකා දැමුවා.");
+    } catch(error) {
+        alert("Quiz එක මකා දැමීමට නොහැකි වුණා.\n" + error.message);
+    }
 }
 
-/* DELETE ALL QUIZZES */
-
-function deleteAllQuizzes() {
-    if (quizzes.length === 0) {
+async function deleteAllQuizzes() {
+    if (!quizzes.length) {
         alert("මකා දැමීමට Quiz නැත.");
         return;
     }
 
-    if (!confirm("සියලුම Quiz සහ ඒවායේ ප්‍රශ්න මකා දැමීමට අවශ්‍යද?\n\nමෙම ක්‍රියාව නැවත හැරවිය නොහැක.")) return;
-
-    const oldQuizzes = JSON.stringify(quizzes);
-    const oldSelectedID = selectedQuizID;
-
-    quizzes = [];
-    selectedQuizID = "";
-    editingIndex = -1;
+    if (!confirm("සියලුම Quiz මකා දැමීමට අවශ්‍යද?")) return;
 
     try {
-        saveQuizzes();
+        for (const quiz of quizzes) {
+            await deleteDoc(doc(db,"quizzes",quiz.id));
+        }
+
+        quizzes = [];
+        selectedQuizID = "";
+        clearForm();
+        updateQuizSelector();
+        showQuestions();
+
+        alert("සියලුම Quiz මකා දැමුවා.");
     } catch(error) {
-        quizzes = JSON.parse(oldQuizzes);
-        selectedQuizID = oldSelectedID;
-        alert("Quiz මකා දැමීමේදී ගැටලුවක් ඇති වුණා.");
-        return;
+        alert("Quiz මකා දැමීමේදී ගැටලුවක් ඇති වුණා.\n" + error.message);
+        await loadQuizzes();
     }
-
-    clearForm();
-    updateQuizSelector();
-    showQuestions();
-    refreshStudentProgress();
-
-    alert("සියලුම Quiz මකා දැමුවා!");
 }
 
-/* CREATE OPTIONS */
+/* OPTIONS */
 
 function createOptions() {
     document.getElementById("options").innerHTML = letters.map((letter,index) => `
@@ -503,7 +487,7 @@ function createOptions() {
     `).join("");
 }
 
-/* IMAGE PREVIEW */
+/* IMAGE */
 
 function previewImage(event) {
     const file = event.target.files[0];
@@ -523,7 +507,7 @@ function previewImage(event) {
         image.onload = function() {
             let width = image.width;
             let height = image.height;
-            const maxWidth = 1000;
+            const maxWidth = 800;
 
             if (width > maxWidth) {
                 height *= maxWidth / width;
@@ -536,7 +520,7 @@ function previewImage(event) {
 
             canvas.getContext("2d").drawImage(image,0,0,width,height);
 
-            selectedImage = canvas.toDataURL("image/jpeg",0.75);
+            selectedImage = canvas.toDataURL("image/jpeg",0.60);
             showImagePreview(selectedImage);
         };
 
@@ -568,25 +552,22 @@ function removeImage() {
 
 /* SAVE QUESTION */
 
-function saveQuestion() {
+async function saveQuestion() {
     const quiz = getSelectedQuiz();
-
     if (!quiz) {
         alert("මුලින්ම Quiz එකක් සාදන්න හෝ තෝරන්න.");
         return;
     }
 
+    quiz.questions = quiz.questions || [];
+
     if (editingIndex === -1 && quiz.questions.length >= 5) {
-        alert("එක් Quiz එකකට ඇතුළත් කළ හැක්කේ උපරිම ප්‍රශ්න 5ක් පමණයි.");
+        alert("එක් Quiz එකකට උපරිම ප්‍රශ්න 5ක් පමණයි.");
         return;
     }
 
     const question = document.getElementById("question").value.trim();
-
-    const options = letters.map((_,i) =>
-        document.getElementById("option" + i).value.trim()
-    );
-
+    const options = letters.map((_,i) => document.getElementById("option"+i).value.trim());
     const selected = document.querySelector('input[name="correct"]:checked');
 
     if (!question || options.some(o => !o) || !selected) {
@@ -601,7 +582,7 @@ function saveQuestion() {
         image: selectedImage
     };
 
-    const oldQuestions = JSON.stringify(quizzes);
+    const oldQuestions = JSON.parse(JSON.stringify(quiz.questions));
 
     if (editingIndex === -1) {
         quiz.questions.push(item);
@@ -610,27 +591,25 @@ function saveQuestion() {
     }
 
     try {
-        saveQuizzes();
+        await saveQuizToFirebase(quiz);
+
+        clearForm();
+        updateQuizSelector();
+        showQuestions();
+
+        alert("ප්‍රශ්නය Firebase එකේ Save කළා!");
     } catch(error) {
-        quizzes = JSON.parse(oldQuestions);
-        alert("Browser Storage ඉඩ ප්‍රමාණවත් නැහැ. කුඩා Photo එකක් භාවිතා කරන්න.");
-        return;
+        quiz.questions = oldQuestions;
+        console.error(error);
+        alert("ප්‍රශ්නය Save කිරීමට නොහැකි වුණා.\n" + error.message);
     }
-
-    clearForm();
-    updateQuizSelector();
-    showQuestions();
-
-    alert("ප්‍රශ්නය Save කළා!");
 }
-
-/* CLEAR FORM */
 
 function clearForm() {
     document.getElementById("question").value = "";
 
     letters.forEach((_,i) => {
-        document.getElementById("option" + i).value = "";
+        document.getElementById("option"+i).value = "";
     });
 
     const first = document.querySelector('input[name="correct"][value="0"]');
@@ -638,12 +617,8 @@ function clearForm() {
 
     removeImage();
     editingIndex = -1;
-
-    const button = document.querySelector('#questionPanel .save');
-    button.textContent = "Save Question";
+    document.querySelector('#questionPanel .save').textContent = "Save Question";
 }
-
-/* SHOW QUESTIONS */
 
 function showQuestions() {
     const list = document.getElementById("questionList");
@@ -654,12 +629,14 @@ function showQuestions() {
         return;
     }
 
-    if (quiz.questions.length === 0) {
+    const questions = quiz.questions || [];
+
+    if (!questions.length) {
         list.innerHTML = "<p>මෙම Quiz එකට තවම ප්‍රශ්න ඇතුළත් කර නැත.</p>";
         return;
     }
 
-    list.innerHTML = quiz.questions.map((item,index) => `
+    list.innerHTML = questions.map((item,index) => `
         <div class="question">
             <h3>${index+1}. ${escapeHTML(item.question)}</h3>
 
@@ -667,7 +644,7 @@ function showQuestions() {
                 ? `<img class="question-image" src="${item.image}" alt="Question Image">`
                 : ""}
 
-            ${item.options.map((option,i) => `
+            ${(item.options || []).map((option,i) => `
                 <p>${letters[i]}. ${escapeHTML(option)} ${i===item.correct?"✓":""}</p>
             `).join("")}
 
@@ -676,8 +653,6 @@ function showQuestions() {
         </div>
     `).join("");
 }
-
-/* EDIT QUESTION */
 
 function editQuestion(index) {
     const quiz = getSelectedQuiz();
@@ -703,119 +678,82 @@ function editQuestion(index) {
 
     editingIndex = index;
     document.querySelector('#questionPanel .save').textContent = "Update Question";
-
     document.getElementById("questionPanel").scrollIntoView({behavior:"smooth"});
 }
 
-/* DELETE QUESTION */
-
-function deleteQuestion(index) {
+async function deleteQuestion(index) {
     const quiz = getSelectedQuiz();
     if (!quiz) return;
 
     if (!confirm("මෙම ප්‍රශ්නය මකා දැමීමට අවශ්‍යද?")) return;
 
+    const oldQuestions = JSON.parse(JSON.stringify(quiz.questions));
     quiz.questions.splice(index,1);
 
-    saveQuizzes();
-    clearForm();
-    updateQuizSelector();
-    showQuestions();
-}
-
-/* READ STUDENTS */
-
-function getRegisteredStudents() {
     try {
-        const students = JSON.parse(localStorage.getItem("etStudents") || "[]");
-        return Array.isArray(students) ? students : [];
+        await saveQuizToFirebase(quiz);
+        clearForm();
+        updateQuizSelector();
+        showQuestions();
     } catch(error) {
-        return [];
+        quiz.questions = oldQuestions;
+        alert("ප්‍රශ්නය මකා දැමීමට නොහැකි වුණා.\n" + error.message);
     }
 }
 
-/* READ RESULTS */
+/* LOAD STUDENTS AND RESULTS */
 
-function getAllResults() {
-    try {
-        const results = JSON.parse(localStorage.getItem("etResults") || "[]");
-        return Array.isArray(results) ? results : [];
-    } catch(error) {
-        return [];
-    }
-}
-
-/* BUILD STUDENT LIST */
-
-function getAllStudents() {
-
-    const registered = getRegisteredStudents();
-    const results = getAllResults();
-
-    const studentsMap = new Map();
-
-    // Add registered students, including students with no attempts.
-
-    registered.forEach(s => {
-        if (!s || !s.id) return;
-
-        const id = String(s.id).trim();
-        const key = id.toLowerCase();
-
-        studentsMap.set(key, {
-            id: id,
-            name: s.name || "Unknown Student"
-        });
-    });
-
-    // Also include students found in results, in case older accounts
-    // are missing from the registration list.
-
-    results.forEach(r => {
-        if (!r || !r.studentID) return;
-
-        const id = String(r.studentID).trim();
-        const key = id.toLowerCase();
-
-        if (!studentsMap.has(key)) {
-            studentsMap.set(key, {
-                id: id,
-                name: r.studentName || "Unknown Student"
-            });
-        }
-    });
-
-    return Array.from(studentsMap.values()).sort((a,b) =>
-        a.name.localeCompare(b.name)
+async function loadStudents() {
+    const snapshot = await getDocs(
+        query(collection(db,"users"),where("role","==","student"))
     );
+
+    students = snapshot.docs.map(d => ({
+        uid: d.id,
+        ...d.data()
+    }));
 }
 
-/* UPDATE STUDENT SELECTOR */
+async function loadResults() {
+    const snapshot = await getDocs(collection(db,"results"));
+
+    results = snapshot.docs.map(d => ({
+        id: d.id,
+        ...d.data()
+    }));
+}
+
+/* STUDENT PROGRESS */
+
+async function refreshStudentProgress() {
+    try {
+        await Promise.all([loadStudents(),loadResults()]);
+        updateProgressStudentList();
+    } catch(error) {
+        console.error(error);
+        document.getElementById("studentProgressDetails").innerHTML =
+            '<p class="no-results">Student Progress ලබාගැනීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.</p>';
+    }
+}
 
 function updateProgressStudentList() {
-
     const selector = document.getElementById("progressStudentSelector");
     const search = document.getElementById("progressSearch").value.trim().toLowerCase();
-
     const previousValue = selector.value;
 
-    const students = getAllStudents().filter(s =>
-        String(s.name).toLowerCase().includes(search) ||
-        String(s.id).toLowerCase().includes(search)
+    const filtered = students.filter(s =>
+        String(s.name || "").toLowerCase().includes(search) ||
+        String(s.studentId || "").toLowerCase().includes(search)
     );
 
     selector.innerHTML = '<option value="">Student කෙනෙක් තෝරන්න</option>' +
-        students.map(s => `
-            <option value="${encodeURIComponent(s.id)}">
-                ${escapeHTML(s.name)} (${escapeHTML(s.id)})
+        filtered.map(s => `
+            <option value="${escapeHTML(s.uid)}">
+                ${escapeHTML(s.name || "Unknown")} (${escapeHTML(s.studentId || "")})
             </option>
         `).join("");
 
-    const stillExists = students.some(s =>
-        encodeURIComponent(s.id) === previousValue
-    );
-
-    if (stillExists) {
+    if (filtered.some(s => s.uid === previousValue)) {
         selector.value = previousValue;
     }
 
@@ -823,214 +761,142 @@ function updateProgressStudentList() {
         showStudentProgress();
     } else {
         document.getElementById("studentProgressDetails").innerHTML =
-            students.length
+            filtered.length
                 ? '<p class="no-results">Student කෙනෙක් තෝරන්න.</p>'
                 : '<p class="no-results">Student කෙනෙක් හමු වුණේ නැහැ.</p>';
     }
 }
 
-/* SHOW SELECTED STUDENT PROGRESS */
-
 function showStudentProgress() {
-
-    const selector = document.getElementById("progressStudentSelector");
+    const uid = document.getElementById("progressStudentSelector").value;
     const details = document.getElementById("studentProgressDetails");
 
-    if (!selector.value) {
+    if (!uid) {
         details.innerHTML = '<p class="no-results">Student කෙනෙක් තෝරන්න.</p>';
         return;
     }
 
-    const studentID = decodeURIComponent(selector.value).trim().toLowerCase();
+    const student = students.find(s => s.uid === uid);
+    if (!student) return;
 
-    const students = getAllStudents();
+    const studentResults = results.filter(r => r.studentUid === uid);
 
-    const student = students.find(s =>
-        String(s.id).trim().toLowerCase() === studentID
-    );
+    const completedIDs = new Set(studentResults.map(r => String(r.quizId)));
+    const completed = quizzes.filter(q => completedIDs.has(String(q.id)));
+    const pending = quizzes.filter(q => !completedIDs.has(String(q.id)));
 
-    if (!student) {
-        details.innerHTML = '<p class="no-results">Student තොරතුරු හමු වුණේ නැහැ.</p>';
-        return;
-    }
-
-    const allResults = getAllResults();
-
-    const studentResults = allResults.filter(r =>
-        r &&
-        String(r.studentID || "").trim().toLowerCase() === studentID
-    );
-
-    const totalQuizzes = quizzes.length;
-
-    // Only quizzes that still exist in the current quiz list are counted.
-
-    const completedQuizIDs = new Set(
-        studentResults
-            .filter(r => r.quizID !== undefined && r.quizID !== null)
-            .map(r => String(r.quizID))
-    );
-
-    const completedQuizzes = quizzes.filter(q =>
-        completedQuizIDs.has(String(q.id))
-    );
-
-    const pendingQuizzes = quizzes.filter(q =>
-        !completedQuizIDs.has(String(q.id))
-    );
-
-    const completedCount = completedQuizzes.length;
-    const pendingCount = pendingQuizzes.length;
-
-    const progressPercentage = totalQuizzes > 0
-        ? Math.round((completedCount / totalQuizzes) * 100)
-        : 0;
+    const total = quizzes.length;
+    const percentage = total ? Math.round(completed.length / total * 100) : 0;
 
     let html = `
         <div class="profile-card">
-            <h3>👤 ${escapeHTML(student.name)}</h3>
-            <p><strong>Student ID:</strong> ${escapeHTML(student.id)}</p>
+            <h3>👤 ${escapeHTML(student.name || "Unknown")}</h3>
+            <p><strong>Student ID:</strong> ${escapeHTML(student.studentId || "N/A")}</p>
 
             <div class="progress-summary">
-                <div class="progress-stat">
-                    <h2>${totalQuizzes}</h2>
-                    <p>Total Quizzes</p>
-                </div>
-
-                <div class="progress-stat">
-                    <h2>${completedCount}</h2>
-                    <p>Completed</p>
-                </div>
-
-                <div class="progress-stat">
-                    <h2>${pendingCount}</h2>
-                    <p>Not Completed</p>
-                </div>
+                <div class="progress-stat"><h2>${total}</h2><p>Total Quizzes</p></div>
+                <div class="progress-stat"><h2>${completed.length}</h2><p>Completed</p></div>
+                <div class="progress-stat"><h2>${pending.length}</h2><p>Not Completed</p></div>
             </div>
 
-            <p><strong>Overall Progress: ${progressPercentage}%</strong></p>
-
-            <div class="progress-bar">
-                <div class="progress-fill" style="width:${progressPercentage}%"></div>
-            </div>
+            <p><strong>Overall Progress: ${percentage}%</strong></p>
+            <div class="progress-bar"><div class="progress-fill" style="width:${percentage}%"></div></div>
         </div>
     `;
 
-    if (totalQuizzes === 0) {
-        html += '<p class="no-results">දැනට Quiz කිසිවක් සාදා නැත.</p>';
-        details.innerHTML = html;
-        return;
-    }
+    html += `<h3>📗 Completed Quizzes (${completed.length})</h3>`;
 
-    html += `<h3>📗 Completed Quizzes (${completedCount})</h3>`;
-
-    if (completedQuizzes.length === 0) {
+    if (!completed.length) {
         html += '<p class="no-results">මෙම ශිෂ්‍යයා තවම Quiz එකක්වත් කර නැහැ.</p>';
-    } else {
-        completedQuizzes.forEach(quiz => {
-
-            const result = studentResults.find(r =>
-                String(r.quizID) === String(quiz.id)
-            );
-
-            html += `
-                <div class="progress-quiz completed-quiz">
-                    <h3>✓ ${escapeHTML(quiz.title)}</h3>
-                    <p class="progress-completed">Completed</p>
-                    <p><strong>Marks:</strong>
-                        ${Number(result.correct) || 0} / ${Number(result.total) || 0}
-                    </p>
-                    <p><strong>Result:</strong>
-                        ${Number(result.percentage) || 0}%
-                    </p>
-                    <p><strong>Date:</strong>
-                        ${escapeHTML(result.date || "N/A")}
-                    </p>
-                </div>
-            `;
-        });
     }
 
-    html += `<h3>📙 Not Completed Quizzes (${pendingCount})</h3>`;
+    completed.forEach(quiz => {
+        const result = studentResults.find(r => String(r.quizId) === String(quiz.id));
 
-    if (pendingQuizzes.length === 0) {
+        html += `
+            <div class="progress-quiz completed-quiz">
+                <h3>✓ ${escapeHTML(quiz.title)}</h3>
+                <p class="progress-completed">Completed</p>
+                <p><strong>Marks:</strong> ${Number(result.correct)||0} / ${Number(result.total)||0}</p>
+                <p><strong>Result:</strong> ${Number(result.percentage)||0}%</p>
+                <p><strong>Date:</strong> ${escapeHTML(result.date || "N/A")}</p>
+            </div>
+        `;
+    });
+
+    html += `<h3>📙 Not Completed Quizzes (${pending.length})</h3>`;
+
+    if (!pending.length) {
         html += '<p class="progress-completed">🎉 සියලුම Quiz අවසන් කර ඇත!</p>';
-    } else {
-        pendingQuizzes.forEach(quiz => {
-            html += `
-                <div class="progress-quiz pending-quiz">
-                    <h3>${escapeHTML(quiz.title)}</h3>
-                    <p class="progress-pending">● Not Completed</p>
-                    <p>Questions: ${Math.min(quiz.questions.length,5)} / 5</p>
-                </div>
-            `;
-        });
     }
+
+    pending.forEach(quiz => {
+        html += `
+            <div class="progress-quiz pending-quiz">
+                <h3>${escapeHTML(quiz.title)}</h3>
+                <p class="progress-pending">● Not Completed</p>
+                <p>Questions: ${(quiz.questions || []).length} / 5</p>
+            </div>
+        `;
+    });
 
     details.innerHTML = html;
 }
 
-/* REFRESH PROGRESS */
+/* RESULTS */
 
-function refreshStudentProgress() {
-    updateProgressStudentList();
-}
-
-/* STUDENT RESULTS */
-
-function showResults() {
+async function showResults() {
     const list = document.getElementById("resultsList");
-    let results = [];
+    list.innerHTML = '<p class="no-results">Results ලබාගනිමින්...</p>';
 
     try {
-        results = JSON.parse(localStorage.getItem("etResults") || "[]");
-        if (!Array.isArray(results)) results = [];
+        await loadResults();
+
+        const searchText = document.getElementById("resultSearch").value.trim().toLowerCase();
+
+        const filtered = results.filter(r =>
+            String(r.studentName || "").toLowerCase().includes(searchText) ||
+            String(r.studentID || "").toLowerCase().includes(searchText)
+        );
+
+        document.getElementById("resultCount").textContent = filtered.length + " / " + results.length;
+
+        if (!results.length) {
+            list.innerHTML = '<p class="no-results">තවම කිසිදු ශිෂ්‍යයෙක් Quiz එකක් කර නැත.</p>';
+            return;
+        }
+
+        if (!filtered.length) {
+            list.innerHTML = '<p class="no-results">අදාළ Results හමු වුණේ නැහැ.</p>';
+            return;
+        }
+
+        list.innerHTML = `
+            <div class="results-table-wrapper">
+            <table class="results-table">
+            <thead><tr>
+                <th>No.</th><th>Student Name</th><th>Student ID</th>
+                <th>Quiz</th><th>Marks</th><th>Percentage</th><th>Date & Time</th><th>Profile</th>
+            </tr></thead>
+            <tbody>
+            ${filtered.map((r,i)=>`
+                <tr>
+                    <td>${i+1}</td>
+                    <td>${escapeHTML(r.studentName || "Unknown")}</td>
+                    <td>${escapeHTML(r.studentID || "N/A")}</td>
+                    <td>${escapeHTML(r.quizTitle || "Quiz")}</td>
+                    <td>${Number(r.correct)||0} / ${Number(r.total)||0}</td>
+                    <td>${Number(r.percentage)||0}%</td>
+                    <td>${escapeHTML(r.date || "N/A")}</td>
+                    <td><button type="button" class="view-profile" onclick="openStudentProfile('${encodeURIComponent(String(r.studentUid || ""))}')">View Profile</button></td>
+                </tr>
+            `).join("")}
+            </tbody></table></div>
+        `;
     } catch(error) {
-        list.innerHTML = '<p class="no-results">ප්‍රතිඵල කියවීමේදී ගැටලුවක් ඇති වුණා.</p>';
-        return;
+        console.error(error);
+        list.innerHTML = '<p class="no-results">Results ලබාගැනීමට නොහැකි වුණා. Firestore Rules පරීක්ෂා කරන්න.</p>';
     }
-
-    const searchText = document.getElementById("resultSearch").value.trim().toLowerCase();
-
-    const filtered = results.map((r,i)=>({...r,originalIndex:i})).filter(r =>
-        String(r.studentName||"").toLowerCase().includes(searchText) ||
-        String(r.studentID||"").toLowerCase().includes(searchText)
-    );
-
-    document.getElementById("resultCount").textContent = filtered.length + " / " + results.length;
-
-    if (!results.length) {
-        list.innerHTML = '<p class="no-results">තවම කිසිදු ශිෂ්‍යයෙක් Quiz එකක් කර නැත.</p>';
-        return;
-    }
-
-    if (!filtered.length) {
-        list.innerHTML = '<p class="no-results">අදාළ Results හමු වුණේ නැහැ.</p>';
-        return;
-    }
-
-    list.innerHTML = `
-        <div class="results-table-wrapper">
-        <table class="results-table">
-        <thead><tr>
-            <th>No.</th><th>Student Name</th><th>Student ID</th>
-            <th>Quiz</th><th>Marks</th><th>Percentage</th><th>Date & Time</th><th>Profile</th>
-        </tr></thead>
-        <tbody>
-        ${filtered.map((r,i)=>`
-            <tr>
-                <td>${i+1}</td>
-                <td>${escapeHTML(r.studentName||"Unknown")}</td>
-                <td>${escapeHTML(r.studentID||"N/A")}</td>
-                <td>${escapeHTML(r.quizTitle || "Older Result")}</td>
-                <td>${Number(r.correct)||0} / ${Number(r.total)||0}</td>
-                <td>${Number(r.percentage)||0}%</td>
-                <td>${escapeHTML(r.date||"N/A")}</td>
-                <td><button type="button" class="view-profile" onclick="openStudentProfile('${encodeURIComponent(String(r.studentID||""))}')">View Profile</button></td>
-            </tr>
-        `).join("")}
-        </tbody></table></div>
-    `;
 }
 
 function clearResultSearch() {
@@ -1040,41 +906,25 @@ function clearResultSearch() {
 
 /* STUDENT PROFILE */
 
-function openStudentProfile(encodedID) {
-    const studentID = decodeURIComponent(encodedID).trim().toLowerCase();
+async function openStudentProfile(encodedUID) {
+    const uid = decodeURIComponent(encodedUID);
 
-    let results = [];
-
-    try {
-        results = JSON.parse(localStorage.getItem("etResults") || "[]");
-        if (!Array.isArray(results)) results = [];
-    } catch(error) {
-        alert("Student Results කියවීමේදී ගැටලුවක් ඇති වුණා.");
-        return;
-    }
-
-    const studentResults = results.filter(r =>
-        String(r.studentID||"").trim().toLowerCase() === studentID
-    );
+    const studentResults = results.filter(r => r.studentUid === uid);
 
     if (!studentResults.length) {
         alert("Student Results හමු වුණේ නැහැ.");
         return;
     }
 
-    const student = studentResults[studentResults.length-1];
-
-    const percentages = studentResults.map(r =>
-        Math.max(0,Math.min(100,Number(r.percentage)||0))
-    );
-
+    const student = students.find(s => s.uid === uid);
+    const percentages = studentResults.map(r => Math.max(0,Math.min(100,Number(r.percentage)||0)));
     const best = Math.max(...percentages);
     const average = Math.round(percentages.reduce((a,b)=>a+b,0)/percentages.length);
 
     document.getElementById("profileDetails").innerHTML = `
         <div class="profile-card">
-            <h3>👤 ${escapeHTML(student.studentName||"Unknown")}</h3>
-            <p><strong>Student ID:</strong> ${escapeHTML(student.studentID||"N/A")}</p>
+            <h3>👤 ${escapeHTML(student?.name || studentResults[0].studentName || "Unknown")}</h3>
+            <p><strong>Student ID:</strong> ${escapeHTML(student?.studentId || studentResults[0].studentID || "N/A")}</p>
             <div class="profile-stat"><h2>${studentResults.length}</h2><p>Quiz Attempts</p></div>
             <div class="profile-stat"><h2>${best}%</h2><p>Best Result</p></div>
             <div class="profile-stat"><h2>${average}%</h2><p>Average Result</p></div>
@@ -1088,10 +938,10 @@ function openStudentProfile(encodedID) {
         ${[...studentResults].reverse().map((r,i)=>`
             <tr>
                 <td>${i+1}</td>
-                <td>${escapeHTML(r.quizTitle || "Older Result")}</td>
+                <td>${escapeHTML(r.quizTitle || "Quiz")}</td>
                 <td>${Number(r.correct)||0}/${Number(r.total)||0}</td>
                 <td>${Number(r.percentage)||0}%</td>
-                <td>${escapeHTML(r.date||"N/A")}</td>
+                <td>${escapeHTML(r.date || "N/A")}</td>
             </tr>
         `).join("")}
         </tbody></table></div>
@@ -1108,69 +958,62 @@ function closeStudentProfile() {
 
 /* DELETE ALL RESULTS */
 
-function clearResults() {
-    let results = [];
-
-    try {
-        results = JSON.parse(localStorage.getItem("etResults") || "[]");
-        if (!Array.isArray(results)) results = [];
-    } catch(error) {
-        alert("Results කියවීමේදී ගැටලුවක් ඇති වුණා.");
-        return;
-    }
-
+async function clearResults() {
     if (!results.length) {
         alert("මකා දැමීමට ප්‍රතිඵල නැත.");
         return;
     }
 
-    if (confirm("සියලුම ශිෂ්‍ය ප්‍රතිඵල මකා දැමීමට අවශ්‍යද?")) {
-        localStorage.removeItem("etResults");
+    if (!confirm("සියලුම ශිෂ්‍ය ප්‍රතිඵල මකා දැමීමට අවශ්‍යද?")) return;
+
+    try {
+        for (const result of results) {
+            await deleteDoc(doc(db,"results",result.id));
+        }
+
+        results = [];
         document.getElementById("studentProfile").style.display = "none";
-        showResults();
-        refreshStudentProgress();
+
+        await showResults();
+        await refreshStudentProgress();
+
         alert("සියලුම ප්‍රතිඵල මකා දැමුවා.");
+    } catch(error) {
+        console.error(error);
+        alert("Results මකා දැමීමේදී ගැටලුවක් ඇති වුණා.\n" + error.message);
     }
 }
 
-/* ESCAPE HTML */
+/* MAKE FUNCTIONS AVAILABLE TO HTML BUTTONS */
 
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g,char=>({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-    })[char]);
-}
-
-/* TEACHER LOGIN */
-
-function checkTeacherLogin(event) {
-    event.preventDefault();
-
-    const password = document.getElementById("teacherPass").value;
-
-    if (password === "ETLAB123") {
-        document.getElementById("loginScreen").style.display = "none";
-        document.getElementById("dashboard").style.display = "block";
-
-        showResults();
-        refreshStudentProgress();
-    } else {
-        alert("Incorrect Password!");
-        document.getElementById("teacherPass").value = "";
-    }
-}
+window.createQuiz = createQuiz;
+window.selectQuiz = selectQuiz;
+window.renameQuiz = renameQuiz;
+window.deleteQuiz = deleteQuiz;
+window.deleteAllQuizzes = deleteAllQuizzes;
+window.previewImage = previewImage;
+window.removeImage = removeImage;
+window.saveQuestion = saveQuestion;
+window.clearForm = clearForm;
+window.editQuestion = editQuestion;
+window.deleteQuestion = deleteQuestion;
+window.updateProgressStudentList = updateProgressStudentList;
+window.showStudentProgress = showStudentProgress;
+window.refreshStudentProgress = refreshStudentProgress;
+window.showResults = showResults;
+window.clearResultSearch = clearResultSearch;
+window.openStudentProfile = openStudentProfile;
+window.closeStudentProfile = closeStudentProfile;
+window.clearResults = clearResults;
+window.teacherLogout = teacherLogout;
 
 /* START */
 
 createOptions();
-loadQuizzes();
-showQuestions();
-
 </script>
+
 </body>
 </html>
-
-
 
 
 
